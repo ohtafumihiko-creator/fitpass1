@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitPass">
+<title>FitPass</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Barlow+Condensed:wght@600;700;800&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:#080e1a; --card:#0f172a; --card2:#1e293b; --border:#1e293b; --border2:#334155;
+  --text:#e2e8f0; --sub:#94a3b8; --muted:#64748b;
+  --green:#34d399; --blue:#38bdf8; --purple:#818cf8;
+  --yellow:#fbbf24; --red:#f87171; --pink:#f472b6;
+  --r:12px; --rsm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);}
+
+/* ── APP SHELL ── */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+
+/* ── TOP BAR ── */
+.topbar{
+  background:var(--card);border-bottom:1px solid var(--border2);
+  padding:0 16px;height:52px;display:flex;align-items:center;gap:10px;
+  flex-shrink:0;position:relative;z-index:50;
+}
+.topbar-logo{
+  font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;
+  letter-spacing:3px;background:linear-gradient(90deg,var(--green),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.topbar-mode{
+  display:flex;background:var(--card2);border:1px solid var(--border2);
+  border-radius:8px;padding:3px;gap:2px;margin-left:auto;
+}
+.mode-btn{
+  padding:5px 12px;border-radius:6px;border:none;background:transparent;
+  color:var(--muted);font-size:11px;font-family:'Noto Sans JP',sans-serif;
+  font-weight:500;cursor:pointer;transition:all .15s;
+}
+.mode-btn.active{background:var(--green);color:#000;}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+
+/* ── SCREENS ── */
+.screen{display:none;flex:1;overflow:hidden;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ── STAFF SCREEN ── */
+#s-staff{flex-direction:column;}
+.staff-tabs{
+  display:flex;background:var(--card);border-bottom:1px solid var(--border2);
+  overflow-x:auto;flex-shrink:0;scrollbar-width:none;
+}
+.staff-tabs::-webkit-scrollbar{display:none;}
+.stab{
+  flex-shrink:0;padding:12px 14px;font-size:12px;font-weight:500;
+  color:var(--muted);border:none;background:transparent;cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;
+  font-family:'Noto Sans JP',sans-serif;
+}
+.stab.active{color:var(--green);border-bottom-color:var(--green);}
+.staff-content{flex:1;overflow-y:auto;padding:16px;}
+.spage{display:none;} .spage.active{display:block;}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:14px;}
+.stat-card.hl{border-color:rgba(52,211,153,.35);}
+.slabel{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.svalue{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;letter-spacing:1px;line-height:1;}
+.svalue.g{color:var(--green);} .svalue.y{color:var(--yellow);} .svalue.b{color:var(--blue);}
+.pbar{height:3px;background:var(--card2);border-radius:100px;overflow:hidden;margin-top:8px;}
+.pfill{height:100%;border-radius:100px;background:var(--green);transition:width .3s;}
+
+/* TABLE */
+.tbl-wrap{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;margin-bottom:16px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{padding:9px 12px;text-align:left;font-size:10px;color:var(--muted);letter-spacing:1px;
+  text-transform:uppercase;background:var(--card2);border-bottom:1px solid var(--border2);}
+td{padding:11px 12px;border-bottom:1px solid rgba(30,41,59,.6);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+
+/* BADGE */
+.badge{display:inline-flex;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:600;}
+.bg{background:rgba(52,211,153,.12);color:var(--green);}
+.by{background:rgba(251,191,36,.12);color:var(--yellow);}
+.bb{background:rgba(56,189,248,.12);color:var(--blue);}
+.br{background:rgba(248,113,113,.12);color:var(--red);}
+.bx{background:rgba(100,116,139,.15);color:var(--muted);}
+.idot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;animation:pulse 2s infinite;}
+
+/* CHECKIN CARD */
+.cc{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:16px;margin-bottom:14px;}
+.cc h3{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--rsm);
+  border:none;font-size:13px;font-family:'Noto Sans JP',sans-serif;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn-p{background:var(--green);color:#000;}
+.btn-p:active{background:#22c55e;}
+.btn-g{background:var(--card2);color:var(--sub);border:1px solid var(--border2);}
+.btn-r{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.3);}
+.btn-b{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.3);}
+.btn-sm{padding:5px 10px;font-size:11px;}
+.btn-full{width:100%;padding:13px;}
+
+/* INPUTS */
+.inp{width:100%;background:var(--card2);border:1px solid var(--border2);border-radius:var(--rsm);
+  color:var(--text);padding:10px 13px;font-size:14px;font-family:'Noto Sans JP',sans-serif;
+  outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.inp:focus{border-color:var(--green);}
+.inp::placeholder{color:var(--muted);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fg{margin-bottom:13px;}
+.flabel{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;letter-spacing:.5px;}
+.srow{display:flex;gap:8px;margin-bottom:14px;}
+
+/* SEARCH RESULTS */
+.sr-item{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--card2);
+  border:1px solid var(--border2);border-radius:var(--rsm);margin-bottom:8px;}
+.sr-name{font-weight:600;font-size:13px;}
+.sr-meta{font-size:11px;color:var(--muted);margin-top:2px;font-family:'DM Mono',monospace;}
+.sr-actions{display:flex;gap:6px;margin-left:auto;flex-shrink:0;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);
+  z-index:200;align-items:flex-end;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal-box{background:var(--card);border-radius:20px 20px 0 0;padding:20px;width:100%;
+  max-height:85vh;overflow-y:auto;animation:slideUp .25s ease;}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:100px;margin:0 auto 16px;}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px;}
+.section-lbl{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+.health-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.hitem{background:var(--card2);border:1px solid var(--border2);border-radius:var(--rsm);padding:10px;text-align:center;}
+.hitem-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.hitem-val{font-family:'Barlow Condensed',sans-serif;font-size:20px;color:var(--green);}
+.hsec{margin-top:16px;padding-top:16px;border-top:1px solid var(--border2);}
+.visit-log{display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;}
+.vrow{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--card2);border-radius:6px;font-size:11px;}
+.vtime{font-family:'DM Mono',monospace;color:var(--muted);font-size:10px;}
+
+/* PHOTO GRID */
+.photo-mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;}
+.photo-mini-item{border-radius:6px;overflow:hidden;background:var(--card2);}
+.photo-mini-item img{width:100%;height:64px;object-fit:cover;display:block;}
+.photo-mini-meta{padding:4px 5px;font-size:9px;color:var(--muted);}
+
+/* SCANNER */
+#scanner-video{width:100%;border-radius:8px;background:#000;max-height:240px;object-fit:cover;}
+.scan-wrap{position:relative;border-radius:8px;overflow:hidden;}
+.scan-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.scan-box{width:160px;height:160px;border:2px solid var(--green);border-radius:8px;
+  box-shadow:0 0 0 9999px rgba(0,0,0,.45);animation:sbp 2s infinite;}
+@keyframes sbp{0%,100%{border-color:var(--green);}50%{border-color:rgba(52,211,153,.35);}}
+
+/* LOG TABLE */
+.no-data{text-align:center;color:var(--muted);padding:28px;font-size:13px;}
+
+/* ── USER SCREEN ── */
+#s-user{flex-direction:column;}
+.u-header{
+  background:linear-gradient(135deg,#0d1b2a,var(--card2));
+  border-bottom:1px solid var(--border2);
+  padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.u-logo{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;letter-spacing:3px;
+  background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.cong-pill{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--border2);
+  border-radius:100px;padding:5px 12px;font-size:11px;}
+.cdot{width:7px;height:7px;border-radius:50%;}
+.cdot.low{background:var(--green);animation:pulse 2s infinite;}
+.cdot.mid{background:var(--yellow);animation:pulse 2s infinite;}
+.cdot.high{background:var(--red);animation:pulse 2s infinite;}
+.u-scroll{flex:1;overflow-y:auto;padding:14px;}
+
+/* USER BOTTOM NAV */
+.u-nav{
+  display:flex;background:var(--card);border-top:1px solid var(--border2);
+  padding:6px 0 calc(6px + env(safe-area-inset-bottom));flex-shrink:0;
+}
+.unav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:none;cursor:pointer;padding:4px;border-radius:8px;}
+.unav-btn.active{background:var(--card2);}
+.unav-icon{font-size:19px;}
+.unav-label{font-size:9px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;color:var(--muted);font-weight:700;}
+.unav-btn.active .unav-label{color:var(--blue);}
+.utab{display:none;} .utab.active{display:block;}
+
+/* CONGESTION DISPLAY */
+.cong-display{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:18px;margin-bottom:14px;}
+.cong-header{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.cong-num{font-family:'Barlow Condensed',sans-serif;font-size:56px;font-weight:800;line-height:1;}
+.cong-sub{font-size:12px;color:var(--sub);margin-top:3px;}
+.cong-gauge{display:flex;gap:3px;margin-top:12px;}
+.gb{flex:1;height:5px;border-radius:100px;background:var(--card2);}
+.gb.fg{background:var(--green);} .gb.fy{background:var(--yellow);} .gb.fr{background:var(--red);}
+
+/* USER CARDS */
+.ucard{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:16px;margin-bottom:14px;}
+.ucard-title{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:1px;margin-bottom:12px;}
+.member-greeting{
+  background:linear-gradient(135deg,rgba(52,211,153,.08),rgba(56,189,248,.06));
+  border:1px solid rgba(52,211,153,.2);border-radius:var(--r);
+  padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;
+}
+.g-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;
+  font-size:18px;font-weight:800;color:#000;flex-shrink:0;}
+.g-name{font-size:16px;font-weight:700;}
+.g-meta{font-size:11px;color:var(--sub);margin-top:2px;}
+.result-ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);border-radius:var(--rsm);
+  padding:14px;text-align:center;margin-top:12px;}
+.result-ok h3{color:var(--green);font-size:17px;margin-bottom:3px;}
+.result-out{background:var(--card2);border:1px solid var(--border2);border-radius:var(--rsm);
+  padding:14px;text-align:center;margin-top:12px;}
+.result-out h3{font-size:17px;margin-bottom:3px;}
+
+/* CHECKIN BUTTON LARGE */
+.big-checkin-btn{
+  width:100%;padding:18px;border-radius:14px;border:1px solid rgba(52,211,153,.3);
+  background:rgba(52,211,153,.08);color:var(--text);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px;
+  font-family:'Noto Sans JP',sans-serif;transition:all .15s;
+}
+.big-checkin-btn:active{transform:scale(.98);}
+.big-checkin-btn .bcb-icon{font-size:36px;color:var(--green);}
+.big-checkin-btn .bcb-label{font-size:17px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
+.big-checkin-btn .bcb-sub{font-size:11px;color:var(--sub);}
+.big-checkin-btn.exit-mode{border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.06);}
+.big-checkin-btn.exit-mode .bcb-icon{color:var(--red);}
+.inside-status{
+  background:linear-gradient(135deg,rgba(52,211,153,.1),rgba(56,189,248,.08));
+  border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:12px 14px;
+  display:flex;align-items:center;gap:12px;margin-bottom:10px;
+}
+.is-icon{font-size:26px;animation:workout 1.5s ease-in-out infinite;}
+@keyframes workout{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+.is-title{font-size:14px;font-weight:700;color:var(--green);}
+.is-time{font-size:11px;color:var(--sub);margin-top:2px;}
+
+/* QR DISPLAY */
+.qr-wrap{display:flex;flex-direction:column;align-items:center;padding:24px;gap:12px;text-align:center;}
+.qr-bg{background:#fff;padding:10px;border-radius:10px;}
+.qr-name{font-size:18px;font-weight:700;}
+.qr-id{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;}
+
+/* FITNESS SUBTABS */
+.ftabs{display:flex;background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:3px;gap:2px;margin-bottom:14px;}
+.ftab{flex:1;padding:8px 4px;border:none;border-radius:8px;font-size:11px;
+  font-family:'Noto Sans JP',sans-serif;font-weight:600;cursor:pointer;color:var(--muted);
+  background:transparent;transition:all .2s;white-space:nowrap;}
+.ftab.active{background:linear-gradient(135deg,var(--blue),var(--purple));color:#0a0f1e;}
+.fpane{display:none;} .fpane.active{display:block;}
+
+/* RINGS ROW */
+.rings-row{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;padding:4px 0;}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.ring-label{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;}
+.stats-2{display:flex;gap:10px;margin-bottom:14px;}
+.stats-2 .ucard{flex:1;margin-bottom:0;}
+.bignum{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;line-height:1;}
+.unitsm{font-size:14px;color:var(--muted);font-weight:400;}
+.spark-stats{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--muted);}
+.spark-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;font-family:'Barlow Condensed',sans-serif;}
+.advice-card{background:linear-gradient(135deg,#0f1e38,#0d2137);border:1px solid #1e4068;
+  border-radius:12px;padding:11px 14px;margin-bottom:9px;font-size:13px;line-height:1.8;color:var(--sub);}
+
+/* RECORDS */
+.rec-row{display:flex;align-items:center;justify-content:space-between;background:var(--card2);
+  border:1px solid var(--border2);border-radius:var(--rsm);padding:10px 12px;margin-bottom:7px;}
+.rec-date{font-size:10px;color:var(--muted);}
+.rec-vals{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;}
+.rec-note{font-size:10px;color:var(--muted);margin-top:2px;}
+.del-btn{background:var(--card);border:1px solid var(--border2);color:var(--red);border-radius:7px;
+  padding:4px 9px;cursor:pointer;font-size:11px;flex-shrink:0;}
+
+/* GOAL PROGRESS */
+.prog-wrap{margin-bottom:10px;}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;}
+.prog-bar{background:var(--card2);border-radius:100px;height:9px;}
+.prog-fill{border-radius:100px;height:9px;transition:width 1s ease;}
+.prog-sub{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--muted);}
+
+/* PHOTO TAB */
+.photo-subtabs{display:flex;background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:3px;margin-bottom:12px;gap:2px;}
+.ptab{flex:1;padding:8px 2px;border:none;border-radius:8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;
+  font-weight:600;cursor:pointer;color:var(--muted);background:transparent;transition:all .2s;white-space:nowrap;}
+.ptab.active{background:linear-gradient(135deg,var(--blue),var(--purple));color:#0a0f1e;}
+.ppane{display:none;} .ppane.active{display:block;}
+.upload-zone{background:var(--card2);border:2px dashed var(--border2);border-radius:10px;
+  padding:24px 16px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:12px;}
+.upload-zone:active{border-color:var(--blue);}
+.upload-zone .uz-icon{font-size:28px;margin-bottom:6px;}
+.upload-zone .uz-text{font-size:13px;font-weight:600;margin-bottom:3px;}
+.upload-zone .uz-sub{font-size:11px;color:var(--muted);}
+.guide-btn{padding:6px 10px;border-radius:7px;border:1px solid var(--border2);background:var(--card2);
+  color:var(--muted);font-size:11px;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:all .2s;}
+.guide-btn.active{background:rgba(56,189,248,.15);color:var(--blue);border-color:rgba(56,189,248,.4);}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}
+.gitem{position:relative;border-radius:10px;overflow:hidden;background:var(--card2);border:1px solid var(--border2);cursor:pointer;}
+.gitem img{width:100%;height:130px;object-fit:cover;display:block;}
+.gitem-meta{padding:7px 9px;}
+.gitem-date{font-size:10px;color:var(--muted);}
+.gitem-cat{font-size:9px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;}
+.gitem-note{font-size:10px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gdel{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.6);border:none;color:var(--red);
+  width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.draw-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.dtool{padding:6px 10px;border-radius:7px;border:1px solid var(--border2);background:var(--card2);
+  color:var(--muted);font-size:11px;font-family:'Noto Sans JP',sans-serif;cursor:pointer;}
+.dtool.active{background:rgba(56,189,248,.15);color:var(--blue);border-color:rgba(56,189,248,.4);}
+.posture-picker{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px;scrollbar-width:none;}
+.posture-picker::-webkit-scrollbar{display:none;}
+.pthumb{width:56px;height:56px;object-fit:cover;border-radius:7px;cursor:pointer;flex-shrink:0;
+  border:2px solid var(--border2);transition:border-color .2s;}
+.pthumb.active{border-color:var(--blue);}
+.posture-checklist{margin-top:12px;background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:12px;}
+.pcl-title{font-size:11px;font-weight:700;color:var(--sub);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;font-family:'Barlow Condensed',sans-serif;}
+.pcl-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(51,65,85,.5);font-size:12px;}
+.pcl-item:last-child{border-bottom:none;}
+.pcl-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);}
+.ba-zone{width:100%;height:140px;background:var(--card2);border:2px dashed var(--border2);border-radius:10px;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:24px;color:var(--muted);transition:all .2s;overflow:hidden;}
+.ba-zone:active{border-color:var(--blue);}
+.ba-range{width:100%;accent-color:var(--blue);margin-top:6px;}
+.ba-picker-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;align-items:flex-end;justify-content:center;}
+.ba-picker-modal.show{display:flex;}
+.ba-picker-inner{background:var(--card);border-radius:18px 18px 0 0;padding:18px;width:100%;max-height:68vh;overflow-y:auto;}
+.ba-picker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;}
+.ba-picker-item{border-radius:9px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:all .2s;}
+.ba-picker-item:active{border-color:var(--blue);}
+.ba-picker-item img{width:100%;height:80px;object-fit:cover;display:block;}
+.ba-picker-date{font-size:9px;color:var(--muted);padding:3px 5px;background:var(--card2);}
+
+/* VISIT HISTORY */
+.vhist-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border2);font-size:13px;}
+.vhist-row:last-child{border-bottom:none;}
+
+/* SUCCESS OVERLAY */
+#success-overlay{
+  position:fixed;inset:0;z-index:500;background:rgba(4,8,16,.95);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+}
+#success-overlay.show{display:flex;}
+.suc-circle{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 50px rgba(52,211,153,.4);}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+.suc-check{font-size:44px;color:#000;font-weight:900;}
+.suc-name{font-size:24px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
+.suc-action{font-size:15px;color:var(--sub);}
+.suc-time{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;}
+
+/* LIGHTBOX */
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:400;
+  flex-direction:column;align-items:center;justify-content:center;padding:14px;}
+.lightbox.show{display:flex;}
+.lb-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.15);border:none;
+  color:#fff;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.lb-meta{margin-top:10px;text-align:center;color:var(--sub);font-size:12px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:100px;left:16px;right:16px;background:var(--card);border:1px solid var(--border2);
+  border-radius:10px;padding:12px 16px;font-size:13px;z-index:600;
+  display:flex;align-items:center;gap:8px;transform:translateY(60px);opacity:0;transition:all .3s;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-color:rgba(52,211,153,.4);}
+.toast.err{border-color:rgba(248,113,113,.4);}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.mono{font-family:'DM Mono',monospace;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">FitPass</div>
+  <div class="live-dot"></div>
+  <div class="topbar-mode">
+    <button class="mode-btn active" onclick="switchMode('staff')">🏢 スタッフ</button>
+    <button class="mode-btn" onclick="switchMode('user')">📱 ユーザー</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     STAFF SCREEN
+════════════════════════════════════ -->
+<div class="screen active" id="s-staff">
+  <div class="staff-tabs">
+    <button class="stab active" data-stab="dashboard" onclick="sNav('dashboard')">📊 ダッシュボード</button>
+    <button class="stab" data-stab="checkin" onclick="sNav('checkin')">🚪 入退館</button>
+    <button class="stab" data-stab="members" onclick="sNav('members')">👥 会員一覧</button>
+    <button class="stab" data-stab="register" onclick="sNav('register')">✨ 登録</button>
+  </div>
+  <div class="staff-content">
+
+    <!-- DASHBOARD -->
+    <div class="spage active" id="sp-dashboard">
+      <div id="s-datetime" style="font-size:11px;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
+        <span id="s-datetime-text"></span>
+        <button class="btn btn-p btn-sm" onclick="openQRPop()" style="font-size:11px;">🏪 店頭QR表示</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card hl">
+          <div class="slabel">本日入館</div>
+          <div class="svalue g" id="st-today">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="slabel">館内滞在</div>
+          <div class="svalue y" id="st-inside">0</div>
+          <div class="pbar"><div class="pfill" id="st-pbar" style="width:0%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="slabel">総会員数</div>
+          <div class="svalue b" id="st-total">0</div>
+        </div>
+      </div>
+      <div class="section-lbl">最近の入退館</div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>時刻</th><th>名前</th><th>コース</th><th>種別</th></tr></thead>
+        <tbody id="log-tbody"><tr><td colspan="4" class="no-data">記録なし</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- CHECKIN -->
+    <div class="spage" id="sp-checkin">
+      <div class="cc">
+        <h3>🔍 名前 / 会員番号で検索</h3>
+        <div class="srow">
+          <input type="text" class="inp" id="s-search" placeholder="名前または会員番号..." oninput="sSearch()">
+          <button class="btn btn-p btn-sm" onclick="sSearch()">検索</button>
+        </div>
+        <div id="s-search-results"></div>
+      </div>
+      <div class="cc">
+        <h3>📷 QRスキャン</h3>
+        <div id="s-scan-status" style="font-size:12px;color:var(--muted);margin-bottom:10px;">カメラを起動してスキャン</div>
+        <div class="scan-wrap" id="s-scan-wrap" style="display:none;">
+          <video id="scanner-video" autoplay muted playsinline></video>
+          <canvas id="scanner-canvas" style="display:none;"></canvas>
+          <div class="scan-ov"><div class="scan-box"></div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-p btn-sm" id="scan-start-btn" onclick="startScanner()">📷 スキャン開始</button>
+          <button class="btn btn-g btn-sm" id="scan-stop-btn" onclick="stopScanner()" style="display:none;">停止</button>
+        </div>
+      </div>
+      <div class="section-lbl">現在館内</div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>名前</th><th>コース</th><th>入館時刻</th><th></th></tr></thead>
+        <tbody id="inside-tbody"><tr><td colspan="4" class="no-data">館内に会員なし</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- MEMBERS -->
+    <div class="spage" id="sp-members">
+      <div class="srow" style="flex-wrap:wrap;gap:6px;">
+        <input type="text" class="inp" id="m-search" placeholder="名前・会員番号で絞り込み..." oninput="filterMembers()" style="flex:1;min-width:160px;">
+        <select class="inp" style="width:auto;flex-shrink:0;" id="m-course" onchange="filterMembers()">
+          <option value="">全コース</option>
+          <option value="4">4回</option>
+          <option value="8">8回</option>
+          <option value="unlimited">通い放題</option>
+        </select>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>名前</th><th>コース</th><th>残回</th><th>状態</th><th></th></tr></thead>
+        <tbody id="m-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="spage" id="sp-register">
+      <div class="cc">
+        <h3>📋 基本情報</h3>
+        <div class="frow">
+          <div class="fg"><label class="flabel">お名前</label><input type="text" class="inp" id="rg-name" placeholder="山田 花子"></div>
+          <div class="fg"><label class="flabel">ふりがな</label><input type="text" class="inp" id="rg-kana" placeholder="やまだ はなこ"></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label class="flabel">電話番号</label><input type="text" class="inp" id="rg-phone" placeholder="090-0000-0000"></div>
+          <div class="fg"><label class="flabel">生年月日</label><input type="date" class="inp" id="rg-birth"></div>
+        </div>
+      </div>
+      <div class="cc">
+        <h3>🎫 コース</h3>
+        <div class="fg">
+          <label class="flabel">コース選択</label>
+          <select class="inp" id="rg-course" onchange="updateExpiry()">
+            <option value="4">4回コース（回数券）</option>
+            <option value="8">8回コース（回数券）</option>
+            <option value="unlimited">通い放題（月額）</option>
+          </select>
+        </div>
+        <div class="frow">
+          <div class="fg"><label class="flabel">開始日</label><input type="date" class="inp" id="rg-start" onchange="updateExpiry()"></div>
+          <div class="fg"><label class="flabel">有効期限</label><input type="date" class="inp" id="rg-expiry"></div>
+        </div>
+      </div>
+      <div class="cc">
+        <h3>❤️ 健康情報（任意）</h3>
+        <div class="frow">
+          <div class="fg"><label class="flabel">身長 (cm)</label><input type="number" class="inp" id="rg-height" placeholder="165"></div>
+          <div class="fg"><label class="flabel">体重 (kg)</label><input type="number" class="inp" id="rg-weight" placeholder="60"></div>
+        </div>
+        <div class="frow">
+          <div class="fg">
+            <label class="flabel">目標</label>
+            <select class="inp" id="rg-goal">
+              <option value="">選択</option>
+              <option value="diet">ダイエット</option>
+              <option value="muscle">筋力アップ</option>
+              <option value="health">健康維持</option>
+              <option value="rehab">リハビリ</option>
+              <option value="flexibility">柔軟性向上</option>
+            </select>
+          </div>
+          <div class="fg"><label class="flabel">注意事項</label><input type="text" class="inp" id="rg-notes" placeholder="持病・アレルギー等"></div>
+        </div>
+      </div>
+      <button class="btn btn-p btn-full" onclick="registerMember()">会員登録する</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     USER SCREEN
+════════════════════════════════════ -->
+<div class="screen" id="s-user">
+  <div class="u-header">
+    <div class="u-logo">FitPass</div>
+    <div class="cong-pill">
+      <div class="cdot low" id="u-cdot"></div>
+      <span id="u-ctext" style="font-size:11px;">読込中</span>
+    </div>
+  </div>
+  <div class="u-scroll" id="u-scroll">
+
+    <!-- LOGIN SCREEN -->
+    <div id="u-login" style="display:none;">
+      <div style="text-align:center;padding:28px 0 18px;">
+        <div style="font-size:44px;margin-bottom:10px;">👋</div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:5px;">はじめまして！</div>
+        <div style="font-size:13px;color:var(--sub);">会員番号を入力してログイン</div>
+      </div>
+      <div class="ucard">
+        <div class="ucard-title">🔑 ログイン</div>
+        <div class="fg">
+          <label class="flabel">会員番号</label>
+          <input type="text" class="inp" id="u-login-id" placeholder="例: 00001" inputmode="numeric"
+            oninput="onLoginInput()" style="font-size:20px;letter-spacing:3px;text-align:center;">
+        </div>
+        <div id="u-login-preview" style="margin-bottom:12px;"></div>
+        <button class="btn btn-p btn-full" id="u-login-btn" onclick="doLogin()" disabled style="font-size:15px;padding:15px;">ログイン</button>
+      </div>
+      <div style="text-align:center;padding:10px 0;font-size:12px;color:var(--muted);">
+        サンプル会員番号: <strong style="color:var(--text);">00001</strong> 〜 <strong style="color:var(--text);">00004</strong>
+      </div>
+    </div>
+
+    <!-- MAIN (logged in) -->
+    <div id="u-main" style="display:none;">
+
+      <!-- Tab: HOME -->
+      <div class="utab active" id="ut-home">
+        <!-- Greeting -->
+        <div class="member-greeting" id="u-greeting">
+          <div class="g-avatar" id="u-avatar">?</div>
+          <div>
+            <div class="g-name" id="u-gname">---</div>
+            <div class="g-meta" id="u-gmeta">---</div>
+          </div>
+          <div id="u-gbadge" style="margin-left:auto;"></div>
+        </div>
+        <!-- Congestion -->
+        <div class="cong-display">
+          <div class="cong-header">現在の館内状況</div>
+          <div class="cong-num" id="u-cong-num">0</div>
+          <div class="cong-sub" id="u-cong-sub">人が利用中</div>
+          <div class="cong-gauge" id="u-cong-gauge"></div>
+        </div>
+        <!-- QR SCAN CHECKIN -->
+        <div id="u-entry-wrap">
+          <button class="big-checkin-btn" id="u-enter-btn" onclick="startQRCheckin('enter')">
+            <div class="bcb-icon" style="color:var(--green);">
+              <svg width="44" height="44" viewBox="0 0 52 52" fill="none">
+                <rect x="4" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="30" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="4" y="30" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="8" y="8" width="10" height="10" rx="1" fill="currentColor"/>
+                <rect x="34" y="8" width="10" height="10" rx="1" fill="currentColor"/>
+                <rect x="8" y="34" width="10" height="10" rx="1" fill="currentColor"/>
+                <path d="M30 34h4v4h-4zM38 34h4v4h-4zM34 30h4v4h-4zM30 42h4v4h-4zM38 38h4v4h-4z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="bcb-label">QRスキャンで入館</div>
+            <div class="bcb-sub">店頭のQRコードにカメラを向けてください</div>
+          </button>
+        </div>
+        <div id="u-exit-wrap" style="display:none;">
+          <div class="inside-status">
+            <div class="is-icon">🏋️</div>
+            <div>
+              <div class="is-title">トレーニング中</div>
+              <div class="is-time" id="u-inside-since">-- 入館</div>
+            </div>
+          </div>
+          <button class="big-checkin-btn exit-mode" onclick="startQRCheckin('exit')">
+            <div class="bcb-icon" style="color:var(--red);">
+              <svg width="40" height="40" viewBox="0 0 52 52" fill="none">
+                <rect x="4" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="30" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="4" y="30" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="8" y="8" width="10" height="10" rx="1" fill="currentColor"/>
+                <rect x="34" y="8" width="10" height="10" rx="1" fill="currentColor"/>
+                <rect x="8" y="34" width="10" height="10" rx="1" fill="currentColor"/>
+                <path d="M30 34h4v4h-4zM38 34h4v4h-4zM34 30h4v4h-4zM30 42h4v4h-4zM38 38h4v4h-4z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="bcb-label">QRスキャンで退館</div>
+            <div class="bcb-sub">店頭のQRコードにカメラを向けてください</div>
+          </button>
+        </div>
+        <div id="u-result"></div>
+        <button onclick="doLogout()" style="display:block;margin:16px auto 0;background:none;border:none;
+          color:var(--muted);font-size:11px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;text-decoration:underline;">
+          ログアウト
+        </button>
+      </div>
+
+      <!-- Tab: QR -->
+      <div class="utab" id="ut-qr">
+        <div class="ucard">
+          <div class="ucard-title">📱 マイQRコード</div>
+          <p style="font-size:12px;color:var(--sub);margin-bottom:14px;">スタッフに提示してスキャンしてもらいましょう</p>
+          <div class="fg"><label class="flabel">会員番号</label>
+            <input type="text" class="inp" id="u-qr-id" placeholder="会員番号" oninput="genUserQR()">
+          </div>
+        </div>
+        <div id="u-qr-display" class="qr-wrap" style="min-height:80px;">
+          <div style="color:var(--muted);font-size:13px;">会員番号を入力してください</div>
+        </div>
+      </div>
+
+      <!-- Tab: FITNESS -->
+      <div class="utab" id="ut-fit">
+        <div class="ftabs">
+          <button class="ftab active" id="ft-dashboard" onclick="setFtab('dashboard')">ダッシュ</button>
+          <button class="ftab" id="ft-record" onclick="setFtab('record')">記録</button>
+          <button class="ftab" id="ft-graph" onclick="setFtab('graph')">グラフ</button>
+          <button class="ftab" id="ft-goal" onclick="setFtab('goal')">目標</button>
+          <button class="ftab" id="ft-profile" onclick="setFtab('profile')">設定</button>
+        </div>
+        <!-- Dashboard -->
+        <div class="fpane active" id="fp-dashboard">
+          <div class="ucard" id="fp-rings-card"><div class="rings-row" id="fp-rings"></div></div>
+          <div class="stats-2">
+            <div class="ucard"><div class="spark-label">体重</div><div class="bignum" id="fp-weight">--<span class="unitsm"> kg</span></div><div id="fp-bmi-badge" style="margin-top:5px;"></div></div>
+            <div class="ucard"><div class="spark-label">体脂肪率</div><div class="bignum" id="fp-bf" style="color:var(--purple);">--<span class="unitsm"> %</span></div><div id="fp-bf-badge" style="margin-top:5px;"></div></div>
+          </div>
+          <div class="ucard" style="display:flex;justify-content:space-around;text-align:center;padding:12px 8px;">
+            <div><div class="spark-label">基礎代謝</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--pink);" id="fp-bmr">--<span style="font-size:11px;color:var(--muted);"> kcal</span></div></div>
+            <div><div class="spark-label">筋肉年齢</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--yellow);" id="fp-mage">--<span style="font-size:11px;color:var(--muted);"> 歳</span></div></div>
+            <div><div class="spark-label">記録数</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--blue);" id="fp-count">0<span style="font-size:11px;color:var(--muted);"> 件</span></div></div>
+          </div>
+          <div id="fp-advice"></div>
+          <div id="fp-nodata" class="no-data" style="display:none;"><div style="font-size:40px;margin-bottom:10px;">🏋️</div><div>記録タブから測定値を入力しましょう</div></div>
+        </div>
+        <!-- Record -->
+        <div class="fpane" id="fp-record">
+          <div class="ucard">
+            <div class="ucard-title">📝 測定値を記録</div>
+            <div class="fg"><label class="flabel">日付</label><input type="date" class="inp" id="fr-date"></div>
+            <div class="frow">
+              <div class="fg"><label class="flabel">体重 (kg) *</label><input type="number" step="0.1" placeholder="65.0" class="inp" id="fr-weight"></div>
+              <div class="fg"><label class="flabel">体脂肪率 (%)</label><input type="number" step="0.1" placeholder="20.0" class="inp" id="fr-bf"></div>
+            </div>
+            <div class="fg"><label class="flabel">メモ（任意）</label><input type="text" placeholder="体調・運動など" class="inp" id="fr-note"></div>
+            <button class="btn btn-p btn-full" onclick="addRecord()">記録する</button>
+          </div>
+          <div class="spark-label" id="rec-count-lbl"></div>
+          <div id="rec-list"></div>
+        </div>
+        <!-- Graph -->
+        <div class="fpane" id="fp-graph">
+          <div id="gw-card" class="ucard"><div class="spark-label">体重推移 (kg)</div><div id="sv-w"></div></div>
+          <div id="gb-card" class="ucard"><div class="spark-label">体脂肪率推移 (%)</div><div id="sv-b"></div></div>
+          <div id="gm-card" class="ucard" style="display:none;"><div class="spark-label">基礎代謝推移</div><div id="sv-m"></div></div>
+          <div id="g-nodata" class="no-data" style="display:none;"><div style="font-size:36px;margin-bottom:8px;">📈</div><div>2件以上記録するとグラフが表示されます</div></div>
+        </div>
+        <!-- Goal -->
+        <div class="fpane" id="fp-goal">
+          <div class="ucard">
+            <div class="ucard-title">🎯 目標設定</div>
+            <div class="frow">
+              <div class="fg"><label class="flabel">目標体重 (kg)</label><input type="number" step="0.1" placeholder="60.0" class="inp" id="fg-w"></div>
+              <div class="fg"><label class="flabel">目標体脂肪率 (%)</label><input type="number" step="0.1" placeholder="18.0" class="inp" id="fg-b"></div>
+            </div>
+            <button class="btn btn-p btn-full" onclick="saveGoals()">目標を保存</button>
+          </div>
+          <div id="goal-progress"></div>
+        </div>
+        <!-- Profile -->
+        <div class="fpane" id="fp-profile">
+          <div class="ucard">
+            <div class="ucard-title">👤 プロフィール</div>
+            <div class="fg"><label class="flabel">名前</label><input type="text" placeholder="山田 太郎" class="inp" id="pp-name"></div>
+            <div class="frow">
+              <div class="fg"><label class="flabel">年齢</label><input type="number" placeholder="30" class="inp" id="pp-age"></div>
+              <div class="fg"><label class="flabel">身長 (cm)</label><input type="number" step="0.5" placeholder="170" class="inp" id="pp-height"></div>
+            </div>
+            <div class="fg">
+              <label class="flabel">性別</label>
+              <div style="display:flex;gap:8px;">
+                <button id="pg-male" onclick="setGender('male')" style="flex:1;padding:10px;border-radius:9px;cursor:pointer;font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:14px;background:linear-gradient(135deg,var(--blue),var(--purple));border:none;color:#0a0f1e;">男性</button>
+                <button id="pg-female" onclick="setGender('female')" style="flex:1;padding:10px;border-radius:9px;cursor:pointer;font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:14px;background:var(--card2);border:1px solid var(--border2);color:var(--sub);">女性</button>
+              </div>
+            </div>
+            <button class="btn btn-p btn-full" onclick="saveProfile()">保存</button>
+          </div>
+          <div id="prof-preview" class="ucard" style="display:none;"><div class="spark-label">プレビュー</div><div id="prof-preview-content" style="font-size:12px;color:var(--sub);line-height:2.2;"></div></div>
+        </div>
+      </div>
+
+      <!-- Tab: PHOTO -->
+      <div class="utab" id="ut-photo">
+        <div class="photo-subtabs">
+          <button class="ptab active" id="ptab-shoot" onclick="setPhotoTab('shoot')">📷 撮影</button>
+          <button class="ptab" id="ptab-posture" onclick="setPhotoTab('posture')">🧍 姿勢</button>
+          <button class="ptab" id="ptab-before" onclick="setPhotoTab('before')">⚡ BA比較</button>
+        </div>
+        <!-- SHOOT -->
+        <div class="ppane active" id="pp-shoot">
+          <div class="ucard">
+            <div class="ucard-title">📸 ボディ写真を記録</div>
+            <div class="upload-zone" id="ph-upload-zone" onclick="document.getElementById('ph-file').click()">
+              <div class="uz-icon">📷</div>
+              <div class="uz-text">タップして撮影 / ライブラリから選択</div>
+              <div class="uz-sub">カメラ・フォトライブラリ対応</div>
+            </div>
+            <input type="file" id="ph-file" accept="image/*" capture="environment" style="display:none;" onchange="onPhotoSelected(event)">
+            <div id="ph-preview-wrap" style="display:none;margin-top:12px;">
+              <div style="position:relative;display:inline-block;width:100%;">
+                <img id="ph-preview-img" style="width:100%;border-radius:10px;display:block;max-height:280px;object-fit:cover;">
+                <button onclick="clearPhotoPreview()" style="position:absolute;top:7px;right:7px;background:rgba(0,0,0,.6);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:13px;">✕</button>
+              </div>
+              <div style="margin-top:9px;">
+                <div class="flabel">姿勢ガイド</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;">
+                  <button class="guide-btn active" id="gtb-none" onclick="setGuide('none')">なし</button>
+                  <button class="guide-btn" id="gtb-grid" onclick="setGuide('grid')">グリッド</button>
+                  <button class="guide-btn" id="gtb-center" onclick="setGuide('center')">センター線</button>
+                  <button class="guide-btn" id="gtb-thirds" onclick="setGuide('thirds')">三分割</button>
+                </div>
+                <canvas id="ph-guide-canvas" style="width:100%;border-radius:10px;display:none;max-height:280px;"></canvas>
+              </div>
+            </div>
+            <div id="ph-meta-form" style="display:none;margin-top:12px;">
+              <div class="frow">
+                <div class="fg"><label class="flabel">撮影日</label><input type="date" class="inp" id="ph-date"></div>
+                <div class="fg">
+                  <label class="flabel">カテゴリ</label>
+                  <select class="inp" id="ph-cat">
+                    <option value="front">正面</option>
+                    <option value="side">横</option>
+                    <option value="back">後ろ</option>
+                    <option value="posture">姿勢チェック</option>
+                    <option value="other">その他</option>
+                  </select>
+                </div>
+              </div>
+              <div class="fg"><label class="flabel">メモ（任意）</label><input type="text" class="inp" id="ph-note" placeholder="体重・体調・感想など"></div>
+              <button class="btn btn-p btn-full" onclick="savePhoto()">💾 この写真を保存</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <div class="spark-label" style="margin-bottom:0;" id="gallery-count-lbl">保存済み (0枚)</div>
+            <select class="inp" style="width:auto;padding:5px 10px;font-size:11px;" id="gallery-filter" onchange="renderGallery()">
+              <option value="">すべて</option>
+              <option value="front">正面</option>
+              <option value="side">横</option>
+              <option value="back">後ろ</option>
+              <option value="posture">姿勢</option>
+            </select>
+          </div>
+          <div id="photo-gallery"></div>
+        </div>
+        <!-- POSTURE -->
+        <div class="ppane" id="pp-posture">
+          <div class="ucard">
+            <div class="ucard-title">🧍 姿勢チェック</div>
+            <p style="font-size:12px;color:var(--sub);margin-bottom:12px;">写真を選んでライン描画で姿勢を分析</p>
+            <div class="flabel">保存済み写真から選択</div>
+            <div class="posture-picker" id="posture-picker"></div>
+            <div class="upload-zone" style="margin-top:10px;padding:14px;" onclick="document.getElementById('pos-file').click()">
+              <div class="uz-icon" style="font-size:20px;">📁</div>
+              <div class="uz-text" style="font-size:12px;">新しい写真をアップロード</div>
+            </div>
+            <input type="file" id="pos-file" accept="image/*" style="display:none;" onchange="onPostureLoad(event)">
+            <div id="posture-canvas-wrap" style="display:none;margin-top:12px;">
+              <canvas id="posture-canvas" style="width:100%;border-radius:10px;touch-action:none;cursor:crosshair;"></canvas>
+              <div class="draw-tools">
+                <button class="dtool active" id="dtb-line" onclick="setDrawTool('line')">📏 直線</button>
+                <button class="dtool" id="dtb-angle" onclick="setDrawTool('angle')">📐 角度</button>
+                <button class="dtool" id="dtb-v" onclick="addVLine()">⬆ 垂直</button>
+                <button class="dtool" id="dtb-h" onclick="addHLine()">➡ 水平</button>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;margin-top:7px;flex-wrap:wrap;">
+                <span style="font-size:10px;color:var(--muted);">色:</span>
+                <button onclick="setLC('#38bdf8')" style="width:20px;height:20px;background:#38bdf8;border:2px solid var(--border2);border-radius:50%;cursor:pointer;" id="lc-b"></button>
+                <button onclick="setLC('#f87171')" style="width:20px;height:20px;background:#f87171;border:2px solid transparent;border-radius:50%;cursor:pointer;" id="lc-r"></button>
+                <button onclick="setLC('#fbbf24')" style="width:20px;height:20px;background:#fbbf24;border:2px solid transparent;border-radius:50%;cursor:pointer;" id="lc-y"></button>
+                <button onclick="setLC('#34d399')" style="width:20px;height:20px;background:#34d399;border:2px solid transparent;border-radius:50%;cursor:pointer;" id="lc-g"></button>
+                <button class="btn btn-g btn-sm" style="margin-left:auto;width:auto;" onclick="undoLine()">↩</button>
+                <button class="btn btn-r btn-sm" style="width:auto;" onclick="clearLines()">🗑</button>
+              </div>
+              <div class="posture-checklist" id="posture-checklist">
+                <div class="pcl-title">📋 チェックリスト</div>
+                <div id="pcl-items"></div>
+              </div>
+              <button class="btn btn-p btn-full" style="margin-top:10px;" onclick="savePostureAnnotation()">💾 注釈付きで保存</button>
+            </div>
+          </div>
+        </div>
+        <!-- BEFORE/AFTER -->
+        <div class="ppane" id="pp-before">
+          <div class="ucard">
+            <div class="ucard-title">⚡ ビフォーアフター比較</div>
+            <p style="font-size:12px;color:var(--sub);margin-bottom:14px;">2枚の写真を選んでスライダーで比較</p>
+            <div style="display:flex;gap:10px;margin-bottom:12px;">
+              <div style="flex:1;">
+                <div class="flabel">BEFORE</div>
+                <div class="ba-zone" id="ba-before-zone" onclick="openBAPicker('before')">
+                  <img id="ba-before-img" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;">
+                  <div id="ba-before-ph">📷<br><span style="font-size:10px;">選択</span></div>
+                </div>
+                <div id="ba-before-date" style="font-size:9px;color:var(--muted);text-align:center;margin-top:3px;"></div>
+              </div>
+              <div style="flex:1;">
+                <div class="flabel">AFTER</div>
+                <div class="ba-zone" id="ba-after-zone" onclick="openBAPicker('after')">
+                  <img id="ba-after-img" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;">
+                  <div id="ba-after-ph">📷<br><span style="font-size:10px;">選択</span></div>
+                </div>
+                <div id="ba-after-date" style="font-size:9px;color:var(--muted);text-align:center;margin-top:3px;"></div>
+              </div>
+            </div>
+            <div id="ba-slider-section" style="display:none;">
+              <div class="flabel">スライダー比較</div>
+              <div style="position:relative;border-radius:10px;overflow:hidden;" id="ba-slider-wrap">
+                <canvas id="ba-c-before" style="display:none;"></canvas>
+                <canvas id="ba-c-after" style="display:none;"></canvas>
+                <canvas id="ba-c-merge" style="width:100%;border-radius:10px;"></canvas>
+                <div id="ba-slider-line" style="position:absolute;top:0;bottom:0;width:3px;background:#fff;cursor:ew-resize;box-shadow:0 0 6px rgba(255,255,255,.6);transform:translateX(-50%);"></div>
+                <div style="position:absolute;top:8px;left:0;right:0;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none;">
+                  <span style="font-size:10px;font-weight:700;padding:2px 6px;background:rgba(0,0,0,.5);border-radius:3px;color:#fff;font-family:'Barlow Condensed',sans-serif;">BEFORE</span>
+                  <span style="font-size:10px;font-weight:700;padding:2px 6px;background:rgba(0,0,0,.5);border-radius:3px;color:#fff;font-family:'Barlow Condensed',sans-serif;">AFTER</span>
+                </div>
+              </div>
+              <input type="range" id="ba-range" min="0" max="100" value="50" class="ba-range" oninput="drawBAMerge()">
+            </div>
+          </div>
+          <div id="ba-stats-card" style="display:none;" class="ucard">
+            <div class="ucard-title">📊 変化の記録</div>
+            <div id="ba-stats-content"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: VISITS -->
+      <div class="utab" id="ut-visits">
+        <div class="ucard">
+          <div class="ucard-title">📅 来館履歴</div>
+        </div>
+        <div id="u-visit-list"></div>
+      </div>
+
+    </div><!-- /u-main -->
+  </div><!-- /u-scroll -->
+
+  <nav class="u-nav">
+    <button class="unav-btn active" data-utab="home" onclick="goUTab('home')"><span class="unav-icon">🏠</span><span class="unav-label">ホーム</span></button>
+    <button class="unav-btn" data-utab="qr" onclick="goUTab('qr')"><span class="unav-icon">📱</span><span class="unav-label">マイQR</span></button>
+    <button class="unav-btn" data-utab="fit" onclick="goUTab('fit')"><span class="unav-icon">💪</span><span class="unav-label">ヘルス</span></button>
+    <button class="unav-btn" data-utab="photo" onclick="goUTab('photo')"><span class="unav-icon">📸</span><span class="unav-label">フォト</span></button>
+    <button class="unav-btn" data-utab="visits" onclick="goUTab('visits')"><span class="unav-icon">📅</span><span class="unav-label">来館</span></button>
+  </nav>
+</div>
+
+</div><!-- /app -->
+
+<!-- MEMBER DETAIL MODAL -->
+<div class="modal-bg" id="modal-member">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-m-name">会員詳細</div>
+    <div id="modal-m-content"></div>
+    <button class="btn btn-g btn-full" style="margin-top:16px;" onclick="closeModal()">閉じる</button>
+  </div>
+</div>
+
+<!-- STAFF PHOTO LIGHTBOX -->
+<div class="lightbox" id="spl" onclick="document.getElementById('spl').classList.remove('show')">
+  <button class="lb-close">✕</button>
+  <img id="spl-img" style="max-width:100%;max-height:76vh;border-radius:10px;object-fit:contain;">
+  <div id="spl-meta" class="lb-meta"></div>
+</div>
+
+<!-- USER LIGHTBOX -->
+<div class="lightbox" id="u-lightbox" onclick="document.getElementById('u-lightbox').classList.remove('show')">
+  <button class="lb-close">✕</button>
+  <img id="ulb-img" style="max-width:100%;max-height:76vh;border-radius:10px;object-fit:contain;">
+  <div id="ulb-meta" class="lb-meta"></div>
+</div>
+
+<!-- BA PICKER MODAL -->
+<div class="ba-picker-modal" id="ba-picker-modal">
+  <div class="ba-picker-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <div style="font-weight:700;font-size:14px;">写真を選択</div>
+      <button onclick="closeBAPicker()" style="background:var(--card2);border:1px solid var(--border2);color:var(--muted);padding:4px 12px;border-radius:7px;cursor:pointer;font-size:12px;">閉じる</button>
+    </div>
+    <div class="ba-picker-grid" id="ba-picker-grid"></div>
+  </div>
+</div>
+
+<!-- QR SCAN OVERLAY -->
+<div id="qr-scan-overlay" style="display:none;position:fixed;inset:0;z-index:500;flex-direction:column;background:rgba(4,8,16,0.97);backdrop-filter:blur(8px);">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;flex-shrink:0;">
+    <div>
+      <div id="qr-ov-title" style="font-size:18px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;"></div>
+      <div style="font-size:12px;color:var(--sub);margin-top:2px;">店頭に設置されたQRコードを読み取ってください</div>
+    </div>
+    <button onclick="cancelQRScan()" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;">キャンセル</button>
+  </div>
+
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:0 20px;">
+    <div style="width:100%;max-width:360px;">
+      <!-- Viewfinder -->
+      <div style="position:relative;border-radius:16px;overflow:hidden;background:#000;" id="qr-viewfinder">
+        <video id="qr-scan-video" autoplay muted playsinline style="width:100%;display:block;max-height:280px;object-fit:cover;border-radius:16px;"></video>
+        <canvas id="qr-scan-canvas" style="display:none;"></canvas>
+        <!-- Corner brackets -->
+        <div style="position:absolute;inset:0;pointer-events:none;">
+          <div style="position:absolute;top:18px;left:18px;width:44px;height:44px;border-top:3px solid var(--blue);border-left:3px solid var(--blue);border-radius:6px 0 0 0;"></div>
+          <div style="position:absolute;top:18px;right:18px;width:44px;height:44px;border-top:3px solid var(--blue);border-right:3px solid var(--blue);border-radius:0 6px 0 0;"></div>
+          <div style="position:absolute;bottom:18px;left:18px;width:44px;height:44px;border-bottom:3px solid var(--blue);border-left:3px solid var(--blue);border-radius:0 0 0 6px;"></div>
+          <div style="position:absolute;bottom:18px;right:18px;width:44px;height:44px;border-bottom:3px solid var(--blue);border-right:3px solid var(--blue);border-radius:0 0 6px 0;"></div>
+          <!-- Scan line -->
+          <div id="qr-scan-line" style="position:absolute;left:18px;right:18px;height:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent);box-shadow:0 0 8px var(--blue);animation:scanLine 2s ease-in-out infinite;"></div>
+        </div>
+        <!-- Status text overlay -->
+        <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:18px 14px 12px;font-size:12px;color:rgba(255,255,255,0.8);text-align:center;" id="qr-scan-hint">QRコードを枠内に合わせてください</div>
+      </div>
+
+      <!-- カメラ不可のときのフォールバック -->
+      <div id="qr-fallback" style="display:none;margin-top:16px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);border-radius:12px;padding:14px 16px;">
+        <div style="font-size:12px;color:var(--red);font-weight:600;margin-bottom:10px;">📵 カメラが使えません</div>
+        <div style="font-size:11px;color:var(--sub);margin-bottom:12px;">Safariのローカルファイルではカメラが制限されます。会員番号で代替チェックインできます。</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="fallback-id-input" class="inp" placeholder="会員番号 例: 00001"
+            inputmode="numeric" style="flex:1;font-size:16px;letter-spacing:2px;text-align:center;">
+          <button class="btn btn-p" onclick="doFallbackCheckin()" style="flex-shrink:0;padding:10px 14px;">確定</button>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:16px;padding:0 10px;">
+        <div style="font-size:11px;color:var(--muted);">店頭に設置されたタブレットやプリントされたQRコードを読み取ります</div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+@keyframes scanLine{0%{top:18px;}50%{top:calc(100% - 18px);}100%{top:18px;}}
+</style>
+
+<!-- スタッフ用QRポップ生成モーダル -->
+<div id="qr-pop-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;align-items:flex-end;justify-content:center;">
+  <div style="background:var(--card);border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:80vh;overflow-y:auto;">
+    <div style="width:36px;height:4px;background:var(--border2);border-radius:100px;margin:0 auto 16px;"></div>
+    <div style="font-size:16px;font-weight:700;margin-bottom:4px;">🏪 店頭QRポップ</div>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:18px;">このQRを印刷して入口に貼る、またはタブレットで表示してください</div>
+    <div style="background:#fff;border-radius:12px;padding:20px;text-align:center;margin-bottom:14px;">
+      <div id="qr-pop-container" style="display:inline-block;"></div>
+      <div style="margin-top:10px;font-size:13px;font-weight:700;color:#111;font-family:'Noto Sans JP',sans-serif;">FitPass チェックイン</div>
+      <div style="font-size:11px;color:#666;margin-top:3px;font-family:'Noto Sans JP',sans-serif;">スマホでこのQRを読み取って入退館</div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:14px;line-height:1.7;">
+      <strong style="color:var(--text);">使い方：</strong><br>
+      ① お客様がFitPassアプリ（ユーザーモード）を開く<br>
+      ② ホーム画面の「QRスキャンで入館/退館」をタップ<br>
+      ③ このQRコードにカメラを向ける<br>
+      ④ 自動で入退館処理が完了
+    </div>
+    <button class="btn btn-g btn-full" onclick="document.getElementById('qr-pop-modal').style.display='none';">閉じる</button>
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div id="success-overlay">
+  <div class="suc-circle" id="suc-circle" style="background:linear-gradient(135deg,var(--green),#0ea5e9);">
+    <span class="suc-check">✓</span>
+  </div>
+  <div class="suc-name" id="suc-name"></div>
+  <div class="suc-action" id="suc-action"></div>
+  <div class="suc-time" id="suc-time"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="t-icon">✅</span><span id="t-msg"></span></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// SHARED DATA
+// ════════════════════════════════════════════════════════
+const STORE_KEY='fitpass_shared_v1';
+const MAX_CAP=30;
+
+function loadDB(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)||'null')||defaultDB(); }
+  catch{ return defaultDB(); }
+}
+function saveDB(d){ localStorage.setItem(STORE_KEY,JSON.stringify(d)); }
+function defaultDB(){
+  return {
+    members:[
+      {id:'00001',name:'田中 健一',kana:'たなか けんいち',phone:'090-1234-5678',birth:'1985-06-12',
+       course:'unlimited',sessions:null,expiry:'2026-12-31',
+       health:{height:172,weight:68,goal:'muscle',notes:''},visits:[],inside:false,insideAt:null},
+      {id:'00002',name:'佐藤 美咲',kana:'さとう みさき',phone:'080-2345-6789',birth:'1992-03-24',
+       course:'8',sessions:6,expiry:'2026-08-01',
+       health:{height:158,weight:52,goal:'diet',notes:''},visits:[],inside:false,insideAt:null},
+      {id:'00003',name:'鈴木 大輔',kana:'すずき だいすけ',phone:'070-3456-7890',birth:'1978-11-05',
+       course:'4',sessions:2,expiry:'2026-05-15',
+       health:{height:180,weight:82,goal:'health',notes:'高血圧注意'},visits:[],inside:true,
+       insideAt:new Date(Date.now()-45*60000).toISOString()},
+      {id:'00004',name:'高橋 彩花',kana:'たかはし あやか',phone:'090-4567-8901',birth:'1999-07-30',
+       course:'unlimited',sessions:null,expiry:'2026-04-30',
+       health:{height:162,weight:55,goal:'flexibility',notes:''},visits:[],inside:false,insideAt:null},
+    ],
+    entryLog:[],nextId:5
+  };
+}
+let db=loadDB();
+
+// ════════════════════════════════════════════════════════
+// MODE SWITCH
+// ════════════════════════════════════════════════════════
+function switchMode(m){
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.textContent.includes(m==='staff'?'スタッフ':'ユーザー')));
+  document.getElementById('s-staff').classList.toggle('active',m==='staff');
+  document.getElementById('s-user').classList.toggle('active',m==='user');
+  if(m==='staff'){ db=loadDB(); renderDash(); }
+  if(m==='user') updateCongestion();
+}
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+const padId=n=>String(n).padStart(5,'0');
+const fmtTime=iso=>new Date(iso).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+const fmtDate=iso=>new Date(iso).toLocaleDateString('ja-JP');
+const cName=c=>c==='4'?'4回':c==='8'?'8回':'通い放題';
+const cBadge=c=>c==='unlimited'?'bb':c==='4'?'by':'bg';
+const gName=g=>({diet:'ダイエット',muscle:'筋力アップ',health:'健康維持',rehab:'リハビリ',flexibility:'柔軟性向上'}[g]||g);
+const isExp=m=>new Date(m.expiry)<new Date();
+const noSess=m=>m.course!=='unlimited'&&m.sessions<=0;
+const getM=id=>db.members.find(m=>m.id===id);
+const insideCount=()=>db.members.filter(m=>m.inside).length;
+const todayCount=()=>{ const t=new Date().toDateString(); return db.entryLog.filter(l=>l.action==='入館'&&new Date(l.time).toDateString()===t).length; };
+
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  document.getElementById('t-msg').textContent=msg;
+  document.getElementById('t-icon').textContent=type==='ok'?'✅':'❌';
+  t.className='toast show '+type;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ════════════════════════════════════════════════════════
+// ENTRY / EXIT
+// ════════════════════════════════════════════════════════
+function doEntry(id){
+  const m=getM(id);
+  if(!m) return toast('会員が見つかりません','err');
+  if(isExp(m)) return toast('有効期限が切れています','err');
+  if(noSess(m)) return toast('残回数が0です','err');
+  if(m.inside) return toast(`${m.name}さんはすでに館内にいます`,'err');
+  m.inside=true; m.insideAt=new Date().toISOString();
+  if(m.course!=='unlimited') m.sessions--;
+  const log={memberId:m.id,name:m.name,action:'入館',time:m.insideAt,course:m.course};
+  db.entryLog.unshift(log); m.visits.push(log);
+  saveDB(db); toast(`${m.name}さんが入館しました ✓`);
+  refreshStaff(); updateCongestion();
+}
+function doExit(id){
+  const m=getM(id); if(!m) return;
+  if(!m.inside) return toast(`${m.name}さんはすでに退館しています`,'err');
+  m.inside=false;
+  const log={memberId:m.id,name:m.name,action:'退館',time:new Date().toISOString(),course:m.course};
+  db.entryLog.unshift(log); m.visits.push(log); m.insideAt=null;
+  saveDB(db); toast(`${m.name}さんが退館しました`);
+  refreshStaff(); updateCongestion();
+}
+function refreshStaff(){ renderDash(); renderInsideTable(); filterMembers(); }
+
+// ════════════════════════════════════════════════════════
+// STAFF NAV
+// ════════════════════════════════════════════════════════
+function sNav(page){
+  document.querySelectorAll('.spage').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sp-'+page).classList.add('active');
+  document.querySelector(`[data-stab="${page}"]`).classList.add('active');
+  if(page==='dashboard') renderDash();
+  if(page==='checkin') renderInsideTable();
+  if(page==='members') filterMembers();
+}
+
+// ════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════
+function renderDash(){
+  db=loadDB();
+  const ic=insideCount(), tc=todayCount();
+  document.getElementById('st-today').textContent=tc;
+  document.getElementById('st-inside').textContent=ic;
+  document.getElementById('st-total').textContent=db.members.length;
+  const pct=Math.round(ic/MAX_CAP*100);
+  const fill=document.getElementById('st-pbar');
+  fill.style.width=pct+'%';
+  fill.style.background=pct>75?'var(--red)':pct>50?'var(--yellow)':'var(--green)';
+  // Log
+  const tbody=document.getElementById('log-tbody');
+  if(!db.entryLog.length){ tbody.innerHTML='<tr><td colspan="4" class="no-data">記録なし</td></tr>'; return; }
+  tbody.innerHTML=db.entryLog.slice(0,15).map(l=>`
+    <tr>
+      <td class="mono" style="font-size:10px;color:var(--muted);">${fmtTime(l.time)}</td>
+      <td style="font-weight:600;font-size:12px;">${l.name}</td>
+      <td><span class="badge ${cBadge(l.course)}">${cName(l.course)}</span></td>
+      <td><span class="badge ${l.action==='入館'?'bg':'bx'}">${l.action}</span></td>
+    </tr>`).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// CHECKIN
+// ════════════════════════════════════════════════════════
+function renderInsideTable(){
+  const tbody=document.getElementById('inside-tbody');
+  const inside=db.members.filter(m=>m.inside);
+  if(!inside.length){ tbody.innerHTML='<tr><td colspan="4" class="no-data">館内に会員なし</td></tr>'; return; }
+  tbody.innerHTML=inside.map(m=>`
+    <tr>
+      <td style="font-weight:600;font-size:12px;"><span class="idot"></span>${m.name}</td>
+      <td><span class="badge ${cBadge(m.course)}">${cName(m.course)}</span></td>
+      <td class="mono" style="font-size:10px;color:var(--muted);">${m.insideAt?fmtTime(m.insideAt):'-'}</td>
+      <td><button class="btn btn-r btn-sm" onclick="doExit('${m.id}')">退館</button></td>
+    </tr>`).join('');
+}
+
+function sSearch(){
+  const q=document.getElementById('s-search').value.trim().toLowerCase();
+  const res=document.getElementById('s-search-results');
+  if(!q){ res.innerHTML=''; return; }
+  const found=db.members.filter(m=>m.name.toLowerCase().includes(q)||m.kana.toLowerCase().includes(q)||m.id.includes(q));
+  if(!found.length){ res.innerHTML='<div style="color:var(--muted);font-size:12px;margin-top:7px;">該当なし</div>'; return; }
+  res.innerHTML=found.map(m=>{
+    const exp=isExp(m), noS=noSess(m), canIn=!m.inside&&!exp&&!noS;
+    const sb=m.inside?'<span class="badge bg">館内</span>':exp?'<span class="badge br">期限切れ</span>':noS?'<span class="badge br">残0</span>':'<span class="badge bx">館外</span>';
+    return `<div class="sr-item">
+      <div style="flex:1;min-width:0;">
+        <div class="sr-name">${m.name}</div>
+        <div class="sr-meta">${m.id} · ${cName(m.course)}${m.course!=='unlimited'?' · 残'+m.sessions+'回':''}</div>
+      </div>
+      ${sb}
+      <div class="sr-actions">
+        ${canIn?`<button class="btn btn-b btn-sm" onclick="doEntry('${m.id}')">入館</button>`:''}
+        ${m.inside?`<button class="btn btn-r btn-sm" onclick="doExit('${m.id}')">退館</button>`:''}
+        <button class="btn btn-g btn-sm" onclick="openMModal('${m.id}')">詳細</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// MEMBERS
+// ════════════════════════════════════════════════════════
+function filterMembers(){
+  const q=(document.getElementById('m-search')||{value:''}).value.toLowerCase();
+  const cf=(document.getElementById('m-course')||{value:''}).value;
+  const tbody=document.getElementById('m-tbody'); if(!tbody) return;
+  let list=db.members.filter(m=>{
+    if(q&&!m.name.toLowerCase().includes(q)&&!m.kana.toLowerCase().includes(q)&&!m.id.includes(q)) return false;
+    if(cf&&m.course!==cf) return false;
+    return true;
+  });
+  if(!list.length){ tbody.innerHTML='<tr><td colspan="5" class="no-data">該当なし</td></tr>'; return; }
+  tbody.innerHTML=list.map(m=>{
+    const exp=isExp(m),noS=noSess(m);
+    let bs,bl;
+    if(m.inside){bs='bg';bl='館内';}
+    else if(exp||noS){bs='br';bl=exp?'期限切れ':'残0回';}
+    else{bs='bx';bl='有効';}
+    return `<tr>
+      <td style="font-weight:600;font-size:12px;">${m.inside?'<span class="idot"></span>':''}${m.name}</td>
+      <td><span class="badge ${cBadge(m.course)}">${cName(m.course)}</span></td>
+      <td class="mono" style="font-size:11px;">${m.course==='unlimited'?'∞':m.sessions+'回'}</td>
+      <td><span class="badge ${bs}">${bl}</span></td>
+      <td><button class="btn btn-g btn-sm" onclick="openMModal('${m.id}')">詳細</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// MEMBER MODAL
+// ════════════════════════════════════════════════════════
+function openMModal(id){
+  db=loadDB();
+  const m=getM(id); if(!m) return;
+  document.getElementById('modal-m-name').textContent=m.name;
+  const exp=isExp(m), noS=noSess(m), canIn=!m.inside&&!exp&&!noS;
+  const h=m.health;
+  const bmi=h.height&&h.weight?(h.weight/(h.height/100)**2).toFixed(1):'-';
+  // fitness data
+  let fitLatest=null;
+  try{ const fd=JSON.parse(localStorage.getItem('fitpass_user_'+m.id)||'{}'); fitLatest=fd.records&&fd.records[0]; }catch{}
+  // photos
+  let photoHTML='<div style="color:var(--muted);font-size:12px;padding:4px 0;">写真の記録なし</div>';
+  try{
+    const photos=JSON.parse(localStorage.getItem('fitpass_photos_'+m.id)||'[]');
+    const catL={front:'正面',side:'横',back:'後ろ',posture:'姿勢',other:'その他'};
+    const catC={front:'var(--blue)',side:'var(--green)',back:'var(--purple)',posture:'var(--yellow)',other:'var(--muted)'};
+    if(photos.length) photoHTML=`<div class="photo-mini-grid">${photos.slice(0,4).map(p=>`
+      <div class="photo-mini-item" onclick="openSPL('${p.dataUrl.replace(/'/g,"\\'")}','${p.date}','${catL[p.category]||'その他'}')">
+        <img src="${p.dataUrl}" loading="lazy">
+        <div class="photo-mini-meta" style="color:${catC[p.category]||'var(--muted)'};">${catL[p.category]||'その他'} ${p.date}</div>
+      </div>`).join('')}</div><div style="font-size:10px;color:var(--muted);margin-top:5px;">合計 ${photos.length} 枚</div>`;
+  }catch{}
+
+  document.getElementById('modal-m-content').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px;font-size:12px;">
+      <div style="color:var(--muted);">会員番号</div><div class="mono">${m.id}</div>
+      <div style="color:var(--muted);">ふりがな</div><div>${m.kana}</div>
+      <div style="color:var(--muted);">電話番号</div><div>${m.phone||'-'}</div>
+      <div style="color:var(--muted);">コース</div><div><span class="badge ${cBadge(m.course)}">${cName(m.course)}</span></div>
+      <div style="color:var(--muted);">残回数</div><div style="font-weight:700;">${m.course==='unlimited'?'通い放題':m.sessions+'回'}</div>
+      <div style="color:var(--muted);">有効期限</div><div style="color:${exp?'var(--red)':'inherit'};">${m.expiry}${exp?' (期限切れ)':''}</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+      ${canIn?`<button class="btn btn-b btn-sm" onclick="doEntry('${m.id}')">入館処理</button>`:''}
+      ${m.inside?`<button class="btn btn-r btn-sm" onclick="doExit('${m.id}')">退館処理</button>`:''}
+      ${m.course!=='unlimited'?`<button class="btn btn-p btn-sm" onclick="chargeSession('${m.id}')">回数チャージ</button>`:''}
+    </div>
+    <div class="hsec"><div class="section-lbl">❤️ 登録時の健康データ</div>
+      <div class="health-grid">
+        <div class="hitem"><div class="hitem-lbl">身長</div><div class="hitem-val">${h.height||'-'}</div><div style="font-size:9px;color:var(--muted);">cm</div></div>
+        <div class="hitem"><div class="hitem-lbl">体重</div><div class="hitem-val">${h.weight||'-'}</div><div style="font-size:9px;color:var(--muted);">kg</div></div>
+        <div class="hitem"><div class="hitem-lbl">BMI</div><div class="hitem-val">${bmi}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin-top:8px;">
+        <div style="color:var(--muted);">目標</div><div>${gName(h.goal)||'-'}</div>
+        <div style="color:var(--muted);">注意事項</div><div style="color:${h.notes?'var(--red)':'var(--muted)'};">${h.notes||'なし'}</div>
+      </div>
+    </div>
+    <div class="hsec"><div class="section-lbl">📱 アプリの最新記録</div>
+      ${fitLatest?`<div style="background:var(--card2);border:1px solid var(--border2);border-radius:9px;padding:12px;">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:7px;">${fitLatest.date} の記録</div>
+        <div style="display:flex;gap:16px;">
+          <div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;">体重</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--green);">${fitLatest.weight}<span style="font-size:11px;color:var(--muted);">kg</span></div></div>
+          ${fitLatest.bodyFat?`<div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;">体脂肪率</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--blue);">${fitLatest.bodyFat}<span style="font-size:11px;color:var(--muted);">%</span></div></div>`:''}
+        </div></div>`:'<div style="color:var(--muted);font-size:12px;">ユーザーアプリからの記録なし</div>'}
+    </div>
+    <div class="hsec"><div class="section-lbl">📸 ボディフォト</div>${photoHTML}</div>
+    <div class="hsec"><div class="section-lbl">📅 来館履歴</div>
+      <div class="visit-log">
+        ${m.visits.length?m.visits.slice().reverse().slice(0,10).map(v=>`
+          <div class="vrow">
+            <span class="vtime">${fmtDate(v.time)} ${fmtTime(v.time)}</span>
+            <span class="badge ${v.action==='入館'?'bg':'bx'}">${v.action}</span>
+          </div>`).join(''):'<div style="color:var(--muted);font-size:12px;padding:6px 0;">記録なし</div>'}
+      </div>
+    </div>`;
+  document.getElementById('modal-member').classList.add('show');
+}
+function openSPL(src,date,cat){
+  document.getElementById('spl-img').src=src;
+  document.getElementById('spl-meta').textContent=date+' ／ '+cat;
+  document.getElementById('spl').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal-member').classList.remove('show'); }
+function chargeSession(id){
+  const m=getM(id); if(!m) return;
+  const n=parseInt(prompt(`${m.name}さんに何回チャージしますか？`));
+  if(!n||n<=0) return;
+  m.sessions+=n; saveDB(db);
+  toast(`${m.name}さんに${n}回チャージ`);
+  filterMembers(); openMModal(id);
+}
+
+// ════════════════════════════════════════════════════════
+// REGISTER
+// ════════════════════════════════════════════════════════
+function updateExpiry(){
+  const c=document.getElementById('rg-course').value, s=document.getElementById('rg-start').value;
+  if(!s) return;
+  const d=new Date(s);
+  if(c==='unlimited') d.setMonth(d.getMonth()+1); else d.setFullYear(d.getFullYear()+1);
+  document.getElementById('rg-expiry').value=d.toISOString().split('T')[0];
+}
+function registerMember(){
+  const name=document.getElementById('rg-name').value.trim();
+  if(!name) return toast('お名前を入力してください','err');
+  const expiry=document.getElementById('rg-expiry').value;
+  if(!expiry) return toast('有効期限を設定してください','err');
+  const course=document.getElementById('rg-course').value;
+  const id=padId(db.nextId++);
+  db.members.push({id,name,kana:document.getElementById('rg-kana').value.trim(),
+    phone:document.getElementById('rg-phone').value.trim(),birth:document.getElementById('rg-birth').value,
+    course,sessions:course==='unlimited'?null:parseInt(course),expiry,
+    health:{height:parseInt(document.getElementById('rg-height').value)||null,
+      weight:parseInt(document.getElementById('rg-weight').value)||null,
+      goal:document.getElementById('rg-goal').value,notes:document.getElementById('rg-notes').value.trim()},
+    visits:[],inside:false,insideAt:null});
+  saveDB(db);
+  toast(`${name}さん（${id}）を登録しました`);
+  ['rg-name','rg-kana','rg-phone','rg-birth','rg-start','rg-expiry','rg-height','rg-weight','rg-notes'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
+  document.getElementById('rg-course').value='4'; document.getElementById('rg-goal').value='';
+  sNav('members');
+}
+
+// ════════════════════════════════════════════════════════
+// SCANNER
+// ════════════════════════════════════════════════════════
+let scanStream=null, scanInterval=null;
+function startScanner(){
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+    .then(s=>{
+      scanStream=s;
+      const v=document.getElementById('scanner-video'); v.srcObject=s;
+      document.getElementById('s-scan-wrap').style.display='block';
+      document.getElementById('scan-start-btn').style.display='none';
+      document.getElementById('scan-stop-btn').style.display='inline-flex';
+      document.getElementById('s-scan-status').textContent='QRコードをカメラに向けてください';
+      scanInterval=setInterval(()=>scanFrame(v),200);
+    }).catch(()=>{ document.getElementById('s-scan-status').textContent='カメラへのアクセスが拒否されました'; });
+}
+function stopScanner(){
+  if(scanStream) scanStream.getTracks().forEach(t=>t.stop());
+  clearInterval(scanInterval); scanStream=null;
+  document.getElementById('s-scan-wrap').style.display='none';
+  document.getElementById('scan-start-btn').style.display='inline-flex';
+  document.getElementById('scan-stop-btn').style.display='none';
+  document.getElementById('s-scan-status').textContent='カメラを起動してスキャン';
+}
+function scanFrame(video){
+  const canvas=document.getElementById('scanner-canvas');
+  const ctx=canvas.getContext('2d');
+  if(video.readyState!==video.HAVE_ENOUGH_DATA) return;
+  canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+  ctx.drawImage(video,0,0);
+  const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const code=jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+  if(code){
+    const id=code.data.trim(); stopScanner();
+    document.getElementById('s-scan-status').textContent='検出: '+id;
+    db=loadDB();
+    const m=getM(padId(parseInt(id)||0))||getM(id);
+    if(m){ if(m.inside) doExit(m.id); else doEntry(m.id); }
+    else toast('会員が見つかりません: '+id,'err');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// USER SCREEN
+// ════════════════════════════════════════════════════════
+const LOGIN_KEY='fitpass_login_v1';
+let currentMemberId=null;
+let fitData={profile:{gender:'male',name:'',age:'',height:''},records:[],goals:{weight:'',bodyFat:''}};
+
+function fitKey(id){ return 'fitpass_user_'+(id||currentMemberId||'_guest'); }
+function loadFit(id){ try{ return JSON.parse(localStorage.getItem(fitKey(id))||'null')||{profile:{gender:'male',name:'',age:'',height:''},records:[],goals:{weight:'',bodyFat:''}}; }catch{ return {profile:{gender:'male',name:'',age:'',height:''},records:[],goals:{weight:'',bodyFat:''}}; } }
+function saveFit(d,id){ localStorage.setItem(fitKey(id),JSON.stringify(d)); }
+
+function initUser(){
+  const id=localStorage.getItem(LOGIN_KEY);
+  if(id){ currentMemberId=id; fitData=loadFit(id); const m=getMemberFresh(id); if(m) showUserMain(m); else showUserLogin(); }
+  else showUserLogin();
+}
+function getMemberFresh(id){ return loadDB().members.find(m=>m.id===id); }
+function showUserLogin(){ document.getElementById('u-login').style.display='block'; document.getElementById('u-main').style.display='none'; }
+function showUserMain(m){
+  document.getElementById('u-login').style.display='none';
+  document.getElementById('u-main').style.display='block';
+  document.getElementById('u-avatar').textContent=m.name[0];
+  document.getElementById('u-gname').textContent=m.name;
+  document.getElementById('u-gmeta').textContent=cName(m.course)+(m.course!=='unlimited'?' · 残'+m.sessions+'回':'');
+  updateEnterExit(m);
+  updateCongestion();
+}
+function onLoginInput(){
+  const val=document.getElementById('u-login-id').value.trim();
+  const pre=document.getElementById('u-login-preview');
+  const btn=document.getElementById('u-login-btn');
+  if(!val){ pre.innerHTML=''; btn.disabled=true; return; }
+  const id=padId(parseInt(val)||0);
+  const m=getMemberFresh(id);
+  if(!m){ pre.innerHTML='<div style="color:var(--red);font-size:12px;">会員が見つかりません</div>'; btn.disabled=true; return; }
+  const exp=isExp(m), noS=noSess(m);
+  pre.innerHTML=`<div style="background:var(--card2);border:1px solid var(--border2);border-radius:9px;padding:12px;text-align:center;">
+    <div style="font-size:18px;font-weight:700;margin-bottom:3px;">${m.name}</div>
+    <div style="font-size:11px;color:var(--sub);">${cName(m.course)} · ${m.course==='unlimited'?'通い放題':m.sessions+'回残り'}</div>
+    ${exp?'<div style="color:var(--red);font-size:11px;margin-top:5px;">⚠️ 有効期限が切れています</div>':''}
+    ${noS?'<div style="color:var(--red);font-size:11px;margin-top:3px;">⚠️ 残回数が0です</div>':''}
+  </div>`;
+  btn.disabled=false;
+}
+function doLogin(){
+  const val=document.getElementById('u-login-id').value.trim();
+  const id=padId(parseInt(val)||0);
+  const m=getMemberFresh(id); if(!m) return;
+  currentMemberId=id; fitData=loadFit(id);
+  localStorage.setItem(LOGIN_KEY,id);
+  toast(`${m.name}さんでログインしました ✓`);
+  showUserMain(m);
+}
+function doLogout(){ localStorage.removeItem(LOGIN_KEY); currentMemberId=null; showUserLogin(); }
+
+function updateEnterExit(m){
+  const ew=document.getElementById('u-entry-wrap'), xw=document.getElementById('u-exit-wrap');
+  if(m.inside){
+    ew.style.display='none'; xw.style.display='block';
+    document.getElementById('u-inside-since').textContent=m.insideAt?fmtTime(m.insideAt)+' 入館':'入館中';
+    document.getElementById('u-gbadge').innerHTML='<span class="badge bg">● 館内</span>';
+  } else {
+    ew.style.display='block'; xw.style.display='none';
+    const exp=isExp(m), noS=noSess(m);
+    if(exp) document.getElementById('u-gbadge').innerHTML='<span class="badge br">期限切れ</span>';
+    else if(noS) document.getElementById('u-gbadge').innerHTML='<span class="badge br">残0回</span>';
+    else document.getElementById('u-gbadge').innerHTML='<span class="badge bx">館外</span>';
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// QR SCAN CHECKIN (店頭QRを読み取って入退館)
+// ════════════════════════════════════════════════════════
+// QRコードに埋め込む固定トークン — スタッフ側で生成・表示する
+const KIOSK_TOKEN = 'FITPASS_KIOSK_V1';
+let qrScanStream = null;
+let qrScanInterval = null;
+let qrScanMode = 'enter'; // 'enter' | 'exit'
+
+function startQRCheckin(mode) {
+  qrScanMode = mode;
+  const overlay = document.getElementById('qr-scan-overlay');
+  const title = document.getElementById('qr-ov-title');
+  title.textContent = mode === 'enter' ? '📷 入館QRスキャン' : '📷 退館QRスキャン';
+  title.style.color = mode === 'enter' ? 'var(--green)' : 'var(--red)';
+  overlay.style.display = 'flex';
+  document.getElementById('qr-scan-hint').textContent = 'QRコードを枠内に合わせてください';
+  document.getElementById('qr-fallback').style.display = 'none';
+  document.getElementById('fallback-id-input').value = currentMemberId || '';
+
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+    .then(stream => {
+      qrScanStream = stream;
+      const video = document.getElementById('qr-scan-video');
+      video.srcObject = stream;
+      qrScanInterval = setInterval(processQRFrame, 200);
+    })
+    .catch(() => {
+      // カメラ不可 → フォールバック表示
+      document.getElementById('qr-scan-hint').textContent = 'カメラへのアクセスが許可されていません';
+      document.getElementById('qr-fallback').style.display = 'block';
+    });
+}
+
+function doFallbackCheckin() {
+  const val = document.getElementById('fallback-id-input').value.trim();
+  if (!val) return;
+  const id = padId(parseInt(val) || 0);
+  // 入力した会員番号でもログイン済みIDでも動作
+  const targetId = id;
+  cancelQRScan();
+
+  db = loadDB();
+  const m = db.members.find(x => x.id === targetId);
+  if (!m) return toast('会員番号 ' + targetId + ' が見つかりません', 'err');
+
+  if (qrScanMode === 'enter') {
+    if (isExp(m))  return toast('有効期限が切れています', 'err');
+    if (noSess(m)) return toast('残回数が0です', 'err');
+    if (m.inside)  return toast('すでに入館済みです', 'err');
+    m.inside = true; m.insideAt = new Date().toISOString();
+    if (m.course !== 'unlimited') m.sessions--;
+    const log = { memberId:m.id, name:m.name, action:'入館', time:m.insideAt, course:m.course };
+    db.entryLog.unshift(log); m.visits = m.visits||[]; m.visits.push(log);
+    saveDB(db);
+    // ログイン中ユーザーと一致する場合はUI更新
+    if (currentMemberId === targetId) updateEnterExit(m);
+    showSuccess(m.name, '入館しました！', m.insideAt, true);
+  } else {
+    if (!m.inside) return toast('すでに退館済みです', 'err');
+    m.inside = false;
+    const exitTime = new Date().toISOString();
+    const log = { memberId:m.id, name:m.name, action:'退館', time:exitTime, course:m.course };
+    db.entryLog.unshift(log); m.visits = m.visits||[]; m.visits.push(log); m.insideAt = null;
+    saveDB(db);
+    if (currentMemberId === targetId) updateEnterExit(m);
+    showSuccess(m.name, '退館しました。お疲れ様！', exitTime, false);
+  }
+  updateCongestion();
+}
+
+function cancelQRScan() {
+  stopQRScanStream();
+  document.getElementById('qr-scan-overlay').style.display = 'none';
+}
+
+function stopQRScanStream() {
+  if (qrScanStream) qrScanStream.getTracks().forEach(t => t.stop());
+  qrScanStream = null;
+  clearInterval(qrScanInterval);
+  qrScanInterval = null;
+}
+
+function processQRFrame() {
+  const video  = document.getElementById('qr-scan-video');
+  const canvas = document.getElementById('qr-scan-canvas');
+  if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const imgData = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+  const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+  if (!code) return;
+
+  const raw = code.data.trim();
+  // 店頭QRトークンかチェック
+  if (raw !== KIOSK_TOKEN) {
+    document.getElementById('qr-scan-hint').textContent = '⚠️ このQRコードは対応していません';
+    return;
+  }
+
+  // 有効なQR検出 → チェックイン実行
+  stopQRScanStream();
+  document.getElementById('qr-scan-overlay').style.display = 'none';
+
+  if (!currentMemberId) { toast('先にログインしてください', 'err'); return; }
+
+  if (qrScanMode === 'enter') executeQREntry();
+  else                        executeQRExit();
+}
+
+function executeQREntry() {
+  db = loadDB();
+  const m = db.members.find(x => x.id === currentMemberId);
+  if (!m) return toast('会員情報が見つかりません', 'err');
+  if (isExp(m))  return showCheckinError('有効期限が切れています');
+  if (noSess(m)) return showCheckinError('残回数が0です');
+  if (m.inside)  return showCheckinError('すでに入館済みです');
+
+  m.inside   = true;
+  m.insideAt = new Date().toISOString();
+  if (m.course !== 'unlimited') m.sessions--;
+  const log = { memberId:m.id, name:m.name, action:'入館', time:m.insideAt, course:m.course };
+  db.entryLog.unshift(log);
+  m.visits = m.visits || [];
+  m.visits.push(log);
+  saveDB(db);
+
+  showSuccess(m.name, '入館しました！', m.insideAt, true);
+  updateEnterExit(m);
+  updateCongestion();
+}
+
+function executeQRExit() {
+  db = loadDB();
+  const m = db.members.find(x => x.id === currentMemberId);
+  if (!m) return toast('会員情報が見つかりません', 'err');
+  if (!m.inside) return showCheckinError('すでに退館済みです');
+
+  m.inside = false;
+  const exitTime = new Date().toISOString();
+  const log = { memberId:m.id, name:m.name, action:'退館', time:exitTime, course:m.course };
+  db.entryLog.unshift(log);
+  m.visits = m.visits || [];
+  m.visits.push(log);
+  m.insideAt = null;
+  saveDB(db);
+
+  showSuccess(m.name, '退館しました。お疲れ様！', exitTime, false);
+  updateEnterExit(m);
+  updateCongestion();
+}
+
+function showCheckinError(msg) {
+  toast(msg, 'err');
+}
+
+// ── 店頭QRポップ生成 ──
+let qrPopInstance = null;
+function openQRPop() {
+  const modal = document.getElementById('qr-pop-modal');
+  modal.style.display = 'flex';
+  const container = document.getElementById('qr-pop-container');
+  container.innerHTML = '';
+  qrPopInstance = new QRCode(container, {
+    text: KIOSK_TOKEN,
+    width: 220,
+    height: 220,
+    colorDark: '#000000',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+// legacy stubs (使われないが参照エラー防止)
+function manualEntry() { startQRCheckin('enter'); }
+function manualExit()  { startQRCheckin('exit');  }
+
+function showSuccess(name,action,timeIso,isEntry){
+  const ov=document.getElementById('success-overlay');
+  document.getElementById('suc-name').textContent=name+'さん';
+  document.getElementById('suc-action').textContent=action;
+  document.getElementById('suc-time').textContent=new Date(timeIso).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('suc-circle').style.background=isEntry?'linear-gradient(135deg,var(--green),#0ea5e9)':'linear-gradient(135deg,#64748b,#94a3b8)';
+  ov.classList.add('show');
+  setTimeout(()=>ov.classList.remove('show'),2500);
+}
+
+// ════════════════════════════════════════════════════════
+// CONGESTION
+// ════════════════════════════════════════════════════════
+function updateCongestion(){
+  const ic=insideCount(), pct=ic/MAX_CAP;
+  const lv=pct<0.4?'low':pct<0.7?'mid':'high';
+  const tx=lv==='low'?'空いています':lv==='mid'?'やや混雑':'混雑中';
+  const col=lv==='low'?'var(--green)':lv==='mid'?'var(--yellow)':'var(--red)';
+  document.getElementById('u-cong-num').textContent=ic;
+  document.getElementById('u-cong-num').style.color=col;
+  document.getElementById('u-cong-sub').textContent='人が利用中 — '+tx;
+  document.getElementById('u-cdot').className='cdot '+lv;
+  document.getElementById('u-ctext').textContent=ic+'人 '+tx;
+  const bars=10,filled=Math.round(pct*bars);
+  document.getElementById('u-cong-gauge').innerHTML=Array.from({length:bars},(_,i)=>{
+    let c='gb'; if(i<filled) c+=' '+(lv==='low'?'fg':lv==='mid'?'fy':'fr');
+    return `<div class="${c}"></div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// USER TABS
+// ════════════════════════════════════════════════════════
+function goUTab(tab){
+  document.querySelectorAll('.utab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.unav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ut-'+tab).classList.add('active');
+  document.querySelector(`[data-utab="${tab}"]`).classList.add('active');
+  document.getElementById('u-scroll').scrollTop=0;
+  if(tab==='fit') renderFitDash();
+  if(tab==='photo'){ photoData=loadPhotos(); setPhotoTab('shoot'); }
+  if(tab==='visits') renderVisits();
+  if(tab==='qr' && currentMemberId){ document.getElementById('u-qr-id').value=currentMemberId; genUserQR(); }
+}
+
+// ════════════════════════════════════════════════════════
+// QR
+// ════════════════════════════════════════════════════════
+function genUserQR(){
+  const val=document.getElementById('u-qr-id').value.trim();
+  const disp=document.getElementById('u-qr-display');
+  disp.innerHTML='';
+  if(!val){ disp.innerHTML='<div style="color:var(--muted);font-size:13px;">会員番号を入力してください</div>'; return; }
+  const id=padId(parseInt(val)||0);
+  const m=getMemberFresh(id);
+  if(!m){ disp.innerHTML='<div style="color:var(--red);font-size:13px;">会員が見つかりません</div>'; return; }
+  const qd=document.createElement('div'); qd.className='qr-bg'; disp.appendChild(qd);
+  new QRCode(qd,{text:id,width:180,height:180,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M});
+  const nm=document.createElement('div'); nm.className='qr-name'; nm.textContent=m.name; disp.appendChild(nm);
+  const id2=document.createElement('div'); id2.className='qr-id'; id2.textContent='ID: '+m.id+' · '+cName(m.course)+(m.course!=='unlimited'?' · 残'+m.sessions+'回':''); disp.appendChild(id2);
+}
+
+// ════════════════════════════════════════════════════════
+// VISITS
+// ════════════════════════════════════════════════════════
+function renderVisits(){
+  if(!currentMemberId){ document.getElementById('u-visit-list').innerHTML='<div class="ucard"><div style="color:var(--muted);font-size:13px;text-align:center;">ログインしてください</div></div>'; return; }
+  const m=getMemberFresh(currentMemberId);
+  if(!m||!m.visits||!m.visits.length){ document.getElementById('u-visit-list').innerHTML='<div class="ucard"><div style="color:var(--muted);font-size:13px;text-align:center;">来館記録はまだありません</div></div>'; return; }
+  const visits=m.visits.slice().reverse().slice(0,30);
+  document.getElementById('u-visit-list').innerHTML='<div class="ucard">'+visits.map(v=>`
+    <div class="vhist-row">
+      <span class="badge ${v.action==='入館'?'bg':'bx'}">${v.action}</span>
+      <span style="font-size:12px;color:var(--sub);">${fmtDate(v.time)} ${fmtTime(v.time)}</span>
+    </div>`).join('')+'</div>';
+}
+
+// ════════════════════════════════════════════════════════
+// FITNESS
+// ════════════════════════════════════════════════════════
+const calcBMI=(w,h)=>{ const hm=parseFloat(h)/100; if(!hm||!w) return null; return (parseFloat(w)/(hm*hm)).toFixed(1); };
+const calcBMR=(w,h,a,g)=>{ if(!w||!h||!a) return null; const[ww,hh,aa]=[parseFloat(w),parseFloat(h),parseFloat(a)]; return g==='male'?Math.round(88.362+13.397*ww+4.799*hh-5.677*aa):Math.round(447.593+9.247*ww+3.098*hh-4.33*aa); };
+const calcMA=(bf,age)=>{ if(!bf||!age) return null; return Math.max(18,Math.round(parseFloat(age)+(parseFloat(bf)-20)*0.4)); };
+const bmiLabel=b=>{ const v=parseFloat(b); if(v<18.5)return{t:'低体重',c:'var(--blue)'}; if(v<25)return{t:'標準',c:'var(--green)'}; if(v<30)return{t:'過体重',c:'var(--yellow)'}; return{t:'肥満',c:'var(--red)'}; };
+const bfLabel=(bf,g)=>{ const v=parseFloat(bf); const t=g==='male'?[[10,'低すぎ','var(--blue)'],[20,'理想的','var(--green)'],[25,'普通','var(--yellow)'],[Infinity,'高め','var(--red)']]:[[18,'低すぎ','var(--blue)'],[28,'理想的','var(--green)'],[35,'普通','var(--yellow)'],[Infinity,'高め','var(--red)']]; return{t:t.find(([th])=>v<th)[1],c:t.find(([th])=>v<th)[2]}; };
+function getAdvice(bmi,bf,bmr,mAge,age,g){
+  const tips=[];
+  if(bmi){ const b=parseFloat(bmi); if(b<18.5)tips.push('⚡ BMIが低め。タンパク質を増やして筋肉量アップを目指しましょう。'); else if(b<25)tips.push('✅ BMIは理想的な範囲です！'); else if(b<30)tips.push('🏃 BMIがやや高め。有酸素運動を週3回以上取り入れましょう。'); else tips.push('🔥 BMIが高め。食事管理と運動を組み合わせて取り組みましょう。'); }
+  if(bf){ const v=parseFloat(bf),ideal=g==='male'?[10,20]:[18,28]; if(v>ideal[1])tips.push('💪 体脂肪率が高め。筋トレ＋有酸素の組み合わせが効果的です。'); else tips.push('🌟 体脂肪率は理想的な範囲です！'); }
+  if(bmr)tips.push(`🔢 基礎代謝は ${bmr} kcal。1日の摂取カロリーの目安にしてください。`);
+  if(mAge&&age){ const d=mAge-parseFloat(age); if(d>5)tips.push('🏋️ 筋肉年齢が実年齢より高め。筋トレで若返りを目指しましょう！'); else tips.push('👍 筋肉年齢は良好です。'); }
+  return tips.length?tips:['📊 体重と体脂肪率を記録するとアドバイスが表示されます。'];
+}
+function setFtab(t){
+  ['dashboard','record','graph','goal','profile'].forEach(x=>{
+    document.getElementById('fp-'+x).classList.toggle('active',x===t);
+    const btn=document.getElementById('ft-'+x);
+    if(x===t){ btn.style.background='linear-gradient(135deg,var(--blue),var(--purple))'; btn.style.color='#0a0f1e'; btn.style.border='none'; }
+    else{ btn.style.background='var(--card2)'; btn.style.color='var(--muted)'; btn.style.border='1px solid var(--border2)'; }
+  });
+  if(t==='dashboard') renderFitDash();
+  if(t==='record') renderRecList();
+  if(t==='graph') renderGraphs();
+  if(t==='goal') renderGoalProgress();
+  if(t==='profile') loadProfileForm();
+}
+function makeSVGRing(pct,color,sz,val,unit){
+  const r=sz/2-8,circ=2*Math.PI*r,dash=circ*Math.min(1,(pct||0)/100);
+  return `<svg width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#1e293b" stroke-width="7"/>
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${color}" stroke-width="7"
+      stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${circ*0.25}" stroke-linecap="round"/>
+    <text x="${sz/2}" y="${sz/2-1}" text-anchor="middle" dominant-baseline="middle"
+      fill="#f1f5f9" font-size="${sz*0.21}" font-weight="700" font-family="'Barlow Condensed',sans-serif">${val}</text>
+    <text x="${sz/2}" y="${sz/2+sz*0.19}" text-anchor="middle" fill="#64748b" font-size="${sz*0.12}" font-family="'Barlow Condensed',sans-serif">${unit}</text>
+  </svg>`;
+}
+function renderFitDash(){
+  const p=fitData.profile, recs=fitData.records, latest=recs[0];
+  const hasData=!!latest;
+  document.getElementById('fp-nodata').style.display=hasData?'none':'block';
+  document.getElementById('fp-rings-card').style.display=hasData?'block':'none';
+  if(!hasData){ document.getElementById('fp-advice').innerHTML=''; return; }
+  const bmi=calcBMI(latest.weight,p.height);
+  const bmr=calcBMR(latest.weight,p.height,p.age,p.gender);
+  const mAge=calcMA(latest.bodyFat,p.age);
+  const bmiSt=bmi?bmiLabel(bmi):null, bfSt=latest.bodyFat?bfLabel(latest.bodyFat,p.gender):null;
+  const rings=[
+    {pct:bmi?Math.min(100,parseFloat(bmi)/40*100):0,color:bmiSt?.c||'var(--blue)',label:'BMI',value:bmi||'--',unit:''},
+    {pct:latest.bodyFat?Math.min(100,parseFloat(latest.bodyFat)/50*100):0,color:bfSt?.c||'var(--purple)',label:'体脂肪率',value:latest.bodyFat||'--',unit:'%'},
+    {pct:bmr?Math.min(100,bmr/2500*100):0,color:'var(--pink)',label:'基礎代謝',value:bmr||'--',unit:'kcal'},
+    {pct:mAge?Math.min(100,mAge/80*100):0,color:'var(--yellow)',label:'筋肉年齢',value:mAge||'--',unit:'歳'},
+  ];
+  document.getElementById('fp-rings').innerHTML=rings.map(r=>`<div class="ring-wrap">${makeSVGRing(r.pct,r.color,80,r.value,r.unit)}<div class="ring-label">${r.label}</div></div>`).join('');
+  document.getElementById('fp-weight').innerHTML=`${latest.weight}<span class="unitsm"> kg</span>`;
+  document.getElementById('fp-bf').innerHTML=`${latest.bodyFat||'--'}<span class="unitsm"> %</span>`;
+  document.getElementById('fp-bmi-badge').innerHTML=bmiSt?`<span class="badge" style="background:${bmiSt.c}22;color:${bmiSt.c};">${bmiSt.t}</span> <span style="font-size:10px;color:var(--muted);">BMI ${bmi}</span>`:'';
+  document.getElementById('fp-bf-badge').innerHTML=bfSt?`<span class="badge" style="background:${bfSt.c}22;color:${bfSt.c};">${bfSt.t}</span>`:'';
+  document.getElementById('fp-bmr').innerHTML=`${bmr||'--'}<span style="font-size:10px;color:var(--muted);"> kcal</span>`;
+  document.getElementById('fp-mage').innerHTML=`${mAge||'--'}<span style="font-size:10px;color:var(--muted);"> 歳</span>`;
+  document.getElementById('fp-count').innerHTML=`${recs.length}<span style="font-size:10px;color:var(--muted);"> 件</span>`;
+  document.getElementById('fp-advice').innerHTML=getAdvice(bmi,latest.bodyFat,bmr,mAge,p.age,p.gender).map(a=>`<div class="advice-card">${a}</div>`).join('');
+}
+function addRecord(){
+  const w=document.getElementById('fr-weight').value;
+  if(!w) return toast('体重を入力してください','err');
+  const rec={id:Date.now(),date:document.getElementById('fr-date').value,weight:w,bodyFat:document.getElementById('fr-bf').value,note:document.getElementById('fr-note').value};
+  fitData.records=[rec,...fitData.records].sort((a,b)=>b.date.localeCompare(a.date));
+  saveFit(fitData,currentMemberId); toast('記録しました ✓');
+  document.getElementById('fr-weight').value=''; document.getElementById('fr-bf').value=''; document.getElementById('fr-note').value='';
+  renderRecList();
+}
+function delRecord(id){ fitData.records=fitData.records.filter(r=>r.id!==id); saveFit(fitData,currentMemberId); renderRecList(); }
+function renderRecList(){
+  const recs=fitData.records;
+  document.getElementById('rec-count-lbl').textContent=`記録履歴 (${recs.length}件)`;
+  const el=document.getElementById('rec-list');
+  if(!recs.length){ el.innerHTML='<div class="no-data">まだ記録がありません</div>'; return; }
+  el.innerHTML=recs.slice(0,30).map(r=>`<div class="rec-row">
+    <div>
+      <div class="rec-date">${r.date}</div>
+      <div class="rec-vals" style="color:var(--green)">${r.weight}<span style="font-size:13px;color:var(--muted);"> kg</span>
+        ${r.bodyFat?`<span style="color:var(--purple);margin-left:8px;">${r.bodyFat}<span style="font-size:13px;color:var(--muted);">%</span></span>`:''}
+      </div>
+      ${r.note?`<div class="rec-note">${r.note}</div>`:''}
+    </div>
+    <button class="del-btn" onclick="delRecord(${r.id})">削除</button>
+  </div>`).join('');
+}
+function renderSparkline(elId,data,color,h){
+  const el=document.getElementById(elId); if(!el||!data||data.length<2){ if(el) el.innerHTML=`<div style="height:${h}px;display:flex;align-items:center;justify-content:center;"><span style="color:var(--muted);font-size:10px;">2件以上で表示</span></div>`; return; }
+  const vals=data.map(d=>d.v),mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;
+  const W=320,p=8,pts=vals.map((v,i)=>{ const x=p+(i/(vals.length-1))*(W-p*2),y=h-p-((v-mn)/rng)*(h-p*2); return[x,y]; });
+  const d=pts.map(([x,y],i)=>`${i===0?'M':'L'}${x},${y}`).join(' ');
+  const area=`${d} L${pts[pts.length-1][0]},${h} L${pts[0][0]},${h} Z`;
+  const cid='sg'+color.replace(/[^a-z0-9]/gi,'');
+  el.innerHTML=`<svg width="100%" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none">
+    <defs><linearGradient id="${cid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.3"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#${cid})"/>
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${color}" stroke="#0f172a" stroke-width="1.5"/>`).join('')}
+  </svg>
+  <div class="spark-stats"><span>最小: ${Math.min(...vals).toFixed(1)}</span><span>直近: ${vals[vals.length-1].toFixed(1)}</span><span>最大: ${Math.max(...vals).toFixed(1)}</span></div>`;
+}
+function renderGraphs(){
+  const recs=[...fitData.records].reverse();
+  const wH=recs.map(r=>({v:parseFloat(r.weight)})),bH=recs.filter(r=>r.bodyFat).map(r=>({v:parseFloat(r.bodyFat)}));
+  const p=fitData.profile,brH=p.height&&p.age?recs.map(r=>({v:calcBMR(r.weight,p.height,p.age,p.gender)||0})):[];
+  const nodata=recs.length<2;
+  document.getElementById('g-nodata').style.display=nodata?'block':'none';
+  document.getElementById('gw-card').style.display=nodata?'none':'block';
+  document.getElementById('gb-card').style.display=nodata?'none':'block';
+  document.getElementById('gm-card').style.display=(!nodata&&brH.length>=2)?'block':'none';
+  if(!nodata){ renderSparkline('sv-w',wH,'var(--blue)',60); renderSparkline('sv-b',bH,'var(--purple)',60); if(brH.length>=2) renderSparkline('sv-m',brH,'var(--pink)',60); }
+}
+function saveGoals(){ fitData.goals={weight:document.getElementById('fg-w').value,bodyFat:document.getElementById('fg-b').value}; saveFit(fitData,currentMemberId); toast('目標を保存しました ✓'); renderGoalProgress(); }
+function renderGoalProgress(){
+  document.getElementById('fg-w').value=fitData.goals.weight||''; document.getElementById('fg-b').value=fitData.goals.bodyFat||'';
+  const latest=fitData.records[0], el=document.getElementById('goal-progress');
+  if((!fitData.goals.weight&&!fitData.goals.bodyFat)||!latest){ el.innerHTML=''; return; }
+  let html='<div class="ucard">';
+  if(fitData.goals.weight){
+    const pct=Math.max(0,Math.min(100,100-Math.abs(parseFloat(latest.weight)-parseFloat(fitData.goals.weight))/parseFloat(fitData.goals.weight)*100));
+    const diff=(parseFloat(latest.weight)-parseFloat(fitData.goals.weight)).toFixed(1);
+    html+=`<div class="prog-wrap"><div class="prog-label"><span>体重目標</span><span style="color:var(--blue);font-weight:700;">${pct.toFixed(0)}%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--blue),#0ea5e9);"></div></div>
+      <div class="prog-sub"><span>現在: ${latest.weight} kg</span><span>差: ${diff} kg</span><span>目標: ${fitData.goals.weight} kg</span></div></div>
+    <div class="advice-card" style="margin-top:6px;">${parseFloat(diff)<=0?'🎉 目標体重達成！':'🔥 目標まで残り '+Math.abs(diff)+' kg！'}</div>`;
+  }
+  if(fitData.goals.bodyFat&&latest.bodyFat){
+    const pct=Math.max(0,Math.min(100,100-Math.abs(parseFloat(latest.bodyFat)-parseFloat(fitData.goals.bodyFat))/parseFloat(fitData.goals.bodyFat)*100));
+    const diff=(parseFloat(latest.bodyFat)-parseFloat(fitData.goals.bodyFat)).toFixed(1);
+    html+=`<div class="prog-wrap" style="margin-top:12px;"><div class="prog-label"><span>体脂肪率目標</span><span style="color:var(--purple);font-weight:700;">${pct.toFixed(0)}%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--purple),#6366f1);"></div></div>
+      <div class="prog-sub"><span>現在: ${latest.bodyFat} %</span><span>差: ${diff} %</span><span>目標: ${fitData.goals.bodyFat} %</span></div></div>`;
+  }
+  html+='</div>'; el.innerHTML=html;
+}
+let curGender='male';
+function setGender(g){
+  curGender=g;
+  const m=document.getElementById('pg-male'),f=document.getElementById('pg-female');
+  if(g==='male'){ m.style.background='linear-gradient(135deg,var(--blue),var(--purple))'; m.style.color='#0a0f1e'; m.style.border='none'; f.style.background='var(--card2)'; f.style.color='var(--sub)'; f.style.border='1px solid var(--border2)'; }
+  else{ f.style.background='linear-gradient(135deg,var(--blue),var(--purple))'; f.style.color='#0a0f1e'; f.style.border='none'; m.style.background='var(--card2)'; m.style.color='var(--sub)'; m.style.border='1px solid var(--border2)'; }
+}
+function loadProfileForm(){
+  const p=fitData.profile;
+  document.getElementById('pp-name').value=p.name||''; document.getElementById('pp-age').value=p.age||''; document.getElementById('pp-height').value=p.height||'';
+  curGender=p.gender||'male'; setGender(curGender); updateProfPreview();
+}
+function saveProfile(){
+  fitData.profile={name:document.getElementById('pp-name').value,age:document.getElementById('pp-age').value,height:document.getElementById('pp-height').value,gender:curGender};
+  saveFit(fitData,currentMemberId); toast('プロフィールを保存しました ✓'); updateProfPreview();
+}
+function updateProfPreview(){
+  const p=fitData.profile, latest=fitData.records[0], prev=document.getElementById('prof-preview');
+  if(!p.height||!p.age){ prev.style.display='none'; return; }
+  prev.style.display='block';
+  const bmi=latest?calcBMI(latest.weight,p.height):null, bmr=latest?calcBMR(latest.weight,p.height,p.age,p.gender):null;
+  const mAge=latest&&latest.bodyFat?calcMA(latest.bodyFat,p.age):null, bmiSt=bmi?bmiLabel(bmi):null;
+  document.getElementById('prof-preview-content').innerHTML=`
+    <div>身長: <b>${p.height} cm</b> ／ 年齢: <b>${p.age} 歳</b></div>
+    ${bmi?`<div>BMI: <span style="color:${bmiSt?.c};font-weight:800;font-size:16px;">${bmi}</span> <span class="badge" style="background:${bmiSt?.c}22;color:${bmiSt?.c};">${bmiSt?.t}</span></div>`:''}
+    ${bmr?`<div>基礎代謝: <span style="color:var(--pink);font-weight:700;">${bmr} kcal / 日</span></div>`:''}
+    ${mAge?`<div>筋肉年齢: <span style="color:var(--yellow);font-weight:700;">${mAge} 歳</span></div>`:''}`;
+}
+
+// ════════════════════════════════════════════════════════
+// PHOTO MODULE
+// ════════════════════════════════════════════════════════
+let photoData=[],currentPhotoBlob=null,currentGuide='none',postureImg=null,postureLines=[],drawTool='line',lineColor='#38bdf8',isDrawing=false,drawStart=null,baMode=null,baPhotos={before:null,after:null},baSplit=50;
+const catLabel={front:'正面',side:'横',back:'後ろ',posture:'姿勢',other:'その他'};
+const catColor={front:'var(--blue)',side:'var(--green)',back:'var(--purple)',posture:'var(--yellow)',other:'var(--muted)'};
+
+function photoKey(){ return 'fitpass_photos_'+(currentMemberId||'_guest'); }
+function loadPhotos(){ try{ return JSON.parse(localStorage.getItem(photoKey())||'[]'); }catch{ return []; } }
+function savePhotos(arr){ localStorage.setItem(photoKey(),JSON.stringify(arr)); }
+
+function setPhotoTab(t){
+  ['shoot','posture','before'].forEach(p=>{
+    document.getElementById('pp-'+p).classList.toggle('active',p===t);
+    document.getElementById('ptab-'+p).classList.toggle('active',p===t);
+  });
+  if(t==='shoot'){ photoData=loadPhotos(); renderGallery(); }
+  if(t==='posture'){ photoData=loadPhotos(); renderPosturePicker(); }
+  if(t==='before'){ photoData=loadPhotos(); renderBAStats(); }
+}
+function onPhotoSelected(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    currentPhotoBlob=ev.target.result;
+    document.getElementById('ph-preview-img').src=currentPhotoBlob;
+    document.getElementById('ph-preview-wrap').style.display='block';
+    document.getElementById('ph-meta-form').style.display='block';
+    document.getElementById('ph-upload-zone').style.display='none';
+    document.getElementById('ph-date').value=new Date().toISOString().split('T')[0];
+    setGuide('none');
+  };
+  reader.readAsDataURL(file);
+}
+function clearPhotoPreview(){
+  currentPhotoBlob=null;
+  document.getElementById('ph-preview-wrap').style.display='none';
+  document.getElementById('ph-meta-form').style.display='none';
+  document.getElementById('ph-upload-zone').style.display='block';
+  document.getElementById('ph-file').value='';
+}
+function setGuide(g){
+  currentGuide=g;
+  ['none','grid','center','thirds'].forEach(k=>document.getElementById('gtb-'+k).classList.toggle('active',k===g));
+  const canvas=document.getElementById('ph-guide-canvas'), img=document.getElementById('ph-preview-img');
+  if(g==='none'){ canvas.style.display='none'; img.style.display='block'; return; }
+  canvas.style.display='block'; img.style.display='none';
+  const image=new Image();
+  image.onload=()=>{
+    canvas.width=image.naturalWidth; canvas.height=image.naturalHeight;
+    const cw=canvas.width,ch=canvas.height,ctx=canvas.getContext('2d');
+    ctx.drawImage(image,0,0);
+    ctx.strokeStyle='rgba(56,189,248,0.7)'; ctx.lineWidth=Math.max(1,cw/160);
+    if(g==='grid'){ for(let i=1;i<4;i++){ ctx.beginPath();ctx.moveTo(cw*i/4,0);ctx.lineTo(cw*i/4,ch);ctx.stroke(); ctx.beginPath();ctx.moveTo(0,ch*i/4);ctx.lineTo(cw,ch*i/4);ctx.stroke(); } }
+    else if(g==='center'){ ctx.beginPath();ctx.moveTo(cw/2,0);ctx.lineTo(cw/2,ch);ctx.stroke(); ctx.beginPath();ctx.moveTo(0,ch/2);ctx.lineTo(cw,ch/2);ctx.stroke(); }
+    else if(g==='thirds'){ [1/3,2/3].forEach(t=>{ ctx.beginPath();ctx.moveTo(cw*t,0);ctx.lineTo(cw*t,ch);ctx.stroke(); ctx.beginPath();ctx.moveTo(0,ch*t);ctx.lineTo(cw,ch*t);ctx.stroke(); }); }
+  };
+  image.src=currentPhotoBlob;
+}
+function savePhoto(){
+  if(!currentPhotoBlob){ toast('写真を選択してください','err'); return; }
+  let saveUrl=currentPhotoBlob;
+  if(currentGuide!=='none'){ const c=document.getElementById('ph-guide-canvas'); saveUrl=c.toDataURL('image/jpeg',0.85); }
+  photoData=loadPhotos();
+  photoData.unshift({id:Date.now(),date:document.getElementById('ph-date').value,category:document.getElementById('ph-cat').value,note:document.getElementById('ph-note').value,dataUrl:saveUrl});
+  if(photoData.length>60) photoData=photoData.slice(0,60);
+  savePhotos(photoData); toast('写真を保存しました ✓');
+  clearPhotoPreview(); renderGallery();
+}
+function renderGallery(){
+  photoData=loadPhotos();
+  const filter=document.getElementById('gallery-filter').value;
+  const filtered=filter?photoData.filter(p=>p.category===filter):photoData;
+  document.getElementById('gallery-count-lbl').textContent=`保存済み (${photoData.length}枚)`;
+  const el=document.getElementById('photo-gallery');
+  if(!filtered.length){ el.innerHTML='<div class="no-data"><div style="font-size:36px;margin-bottom:8px;">📷</div><div>写真がまだありません</div></div>'; return; }
+  el.innerHTML='<div class="gallery-grid">'+filtered.map(p=>`
+    <div class="gitem" onclick="openULB(${p.id})">
+      <img src="${p.dataUrl}" loading="lazy">
+      <button class="gdel" onclick="event.stopPropagation();deletePhoto(${p.id})">✕</button>
+      <div class="gitem-meta">
+        <div style="display:flex;align-items:center;gap:5px;">
+          <span class="gitem-cat" style="color:${catColor[p.category]||'var(--muted)'};">${catLabel[p.category]||'その他'}</span>
+          <span class="gitem-date">${p.date}</span>
+        </div>
+        ${p.note?`<div class="gitem-note">${p.note}</div>`:''}
+      </div>
+    </div>`).join('')+'</div>';
+}
+function deletePhoto(id){ if(!confirm('この写真を削除しますか？')) return; photoData=loadPhotos().filter(p=>p.id!==id); savePhotos(photoData); renderGallery(); toast('削除しました'); }
+function openULB(id){ photoData=loadPhotos(); const p=photoData.find(x=>x.id===id); if(!p) return; document.getElementById('ulb-img').src=p.dataUrl; document.getElementById('ulb-meta').textContent=`${p.date} ／ ${catLabel[p.category]||'その他'}${p.note?' ／ '+p.note:''}`; document.getElementById('u-lightbox').classList.add('show'); }
+// Posture
+function renderPosturePicker(){
+  const picker=document.getElementById('posture-picker');
+  if(!photoData.length){ picker.innerHTML='<div style="color:var(--muted);font-size:11px;">保存済み写真なし</div>'; return; }
+  picker.innerHTML=photoData.slice(0,10).map(p=>`<img src="${p.dataUrl}" class="pthumb" onclick="loadPosturePhoto('${p.dataUrl}')" title="${p.date}">`).join('');
+}
+function onPostureLoad(e){ const file=e.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=ev=>loadPosturePhoto(ev.target.result); reader.readAsDataURL(file); }
+function loadPosturePhoto(src){
+  postureImg=new Image();
+  postureImg.onload=()=>{
+    const canvas=document.getElementById('posture-canvas');
+    canvas.width=postureImg.naturalWidth; canvas.height=postureImg.naturalHeight;
+    postureLines=[]; redrawPosture();
+    document.getElementById('posture-canvas-wrap').style.display='block';
+    renderPCL();
+  };
+  postureImg.src=src;
+  document.querySelectorAll('.pthumb').forEach(t=>t.classList.toggle('active',t.src.includes(src.slice(-20))));
+}
+function redrawPosture(){
+  const canvas=document.getElementById('posture-canvas');
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(postureImg) ctx.drawImage(postureImg,0,0);
+  postureLines.forEach(line=>{
+    ctx.save(); ctx.strokeStyle=line.color||'#38bdf8'; ctx.lineWidth=Math.max(2,canvas.width/120); ctx.lineCap='round';
+    if(line.type==='angle'){
+      ctx.beginPath();ctx.moveTo(line.x1,line.y1);ctx.lineTo(line.mx,line.my);ctx.lineTo(line.x2,line.y2);ctx.stroke();
+      const a=Math.round(Math.abs((Math.atan2(line.y2-line.my,line.x2-line.mx)-Math.atan2(line.y1-line.my,line.x1-line.mx))*180/Math.PI));
+      ctx.fillStyle=line.color||'#38bdf8'; ctx.font=`bold ${Math.max(14,canvas.width/28)}px Barlow Condensed, sans-serif`;
+      ctx.fillText(a+'°',line.mx+8,line.my-8);
+    } else {
+      ctx.beginPath();ctx.moveTo(line.x1,line.y1);ctx.lineTo(line.x2,line.y2);ctx.stroke();
+      const angle=Math.atan2(line.y2-line.y1,line.x2-line.x1),len=14;
+      ctx.fillStyle=line.color||'#38bdf8'; ctx.beginPath();
+      ctx.moveTo(line.x2,line.y2);
+      ctx.lineTo(line.x2-len*Math.cos(angle-0.4),line.y2-len*Math.sin(angle-0.4));
+      ctx.lineTo(line.x2-len*Math.cos(angle+0.4),line.y2-len*Math.sin(angle+0.4));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  });
+}
+function setDrawTool(t){ drawTool=t; document.querySelectorAll('.dtool').forEach(b=>b.classList.remove('active')); const btn=document.getElementById('dtb-'+t); if(btn) btn.classList.add('active'); }
+function setLC(c){
+  lineColor=c;
+  ['#38bdf8','#f87171','#fbbf24','#34d399'].forEach((v,i)=>{ const ids=['lc-b','lc-r','lc-y','lc-g']; const el=document.getElementById(ids[i]); if(el) el.style.border=v===c?'2px solid #fff':'2px solid transparent'; });
+}
+function undoLine(){ postureLines.pop(); redrawPosture(); }
+function clearLines(){ postureLines=[]; redrawPosture(); }
+function addVLine(){ if(!postureImg) return; const cx=postureImg.naturalWidth/2; postureLines.push({type:'vertical',x1:cx,y1:20,x2:cx,y2:postureImg.naturalHeight-20,color:lineColor}); redrawPosture(); }
+function addHLine(){ if(!postureImg) return; const cy=postureImg.naturalHeight/2; postureLines.push({type:'horizontal',x1:20,y1:cy,x2:postureImg.naturalWidth-20,y2:cy,color:lineColor}); redrawPosture(); }
+function renderPCL(){
+  const items=['頭が中心線上にある','肩の高さが左右対称','骨盤が水平','膝の高さが左右対称','背骨のS字カーブが自然','耳・肩・腰・くるぶしが一直線（横から）','反り腰になっていない','猫背になっていない'];
+  document.getElementById('pcl-items').innerHTML=items.map((item,i)=>`<div class="pcl-item"><input type="checkbox" id="pci-${i}"><label for="pci-${i}" style="cursor:pointer;">${item}</label></div>`).join('');
+}
+function savePostureAnnotation(){
+  const canvas=document.getElementById('posture-canvas');
+  const dataUrl=canvas.toDataURL('image/jpeg',0.85);
+  photoData=loadPhotos();
+  photoData.unshift({id:Date.now(),date:new Date().toISOString().split('T')[0],category:'posture',note:'姿勢チェック（注釈付き）',dataUrl});
+  if(photoData.length>60) photoData=photoData.slice(0,60);
+  savePhotos(photoData); toast('姿勢チェック画像を保存しました ✓'); setPhotoTab('shoot');
+}
+// Posture canvas touch events
+(function(){
+  function getXY(canvas,e){ const rect=canvas.getBoundingClientRect(); const scX=canvas.width/rect.width,scY=canvas.height/rect.height; const src=e.touches?e.touches[0]:e; return[(src.clientX-rect.left)*scX,(src.clientY-rect.top)*scY]; }
+  let anglePoints=[];
+  function down(e){ if(!postureImg) return; e.preventDefault(); const canvas=document.getElementById('posture-canvas'); const[x,y]=getXY(canvas,e);
+    if(drawTool==='angle'){ anglePoints.push({x,y}); if(anglePoints.length===3){ postureLines.push({type:'angle',x1:anglePoints[0].x,y1:anglePoints[0].y,mx:anglePoints[1].x,my:anglePoints[1].y,x2:anglePoints[2].x,y2:anglePoints[2].y,color:lineColor}); anglePoints=[]; redrawPosture(); } return; }
+    isDrawing=true; drawStart={x,y};
+  }
+  function move(e){ if(!isDrawing||drawTool==='angle') return; e.preventDefault(); const canvas=document.getElementById('posture-canvas'); const[x,y]=getXY(canvas,e); redrawPosture(); const ctx=canvas.getContext('2d'); ctx.save();ctx.strokeStyle=lineColor;ctx.lineWidth=Math.max(2,canvas.width/120);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(drawStart.x,drawStart.y);ctx.lineTo(x,y);ctx.stroke();ctx.restore(); }
+  function up(e){ if(!isDrawing||drawTool==='angle') return; e.preventDefault(); isDrawing=false; const canvas=document.getElementById('posture-canvas'); const[x,y]=getXY(canvas,e.changedTouches?e.changedTouches[0]:e); postureLines.push({type:'line',x1:drawStart.x,y1:drawStart.y,x2:x,y2:y,color:lineColor}); redrawPosture(); }
+  document.addEventListener('DOMContentLoaded',()=>{ const c=document.getElementById('posture-canvas'); c.addEventListener('mousedown',down);c.addEventListener('mousemove',move);c.addEventListener('mouseup',up);c.addEventListener('touchstart',down,{passive:false});c.addEventListener('touchmove',move,{passive:false});c.addEventListener('touchend',up,{passive:false}); });
+})();
+// Before/After
+function openBAPicker(mode){ baMode=mode; photoData=loadPhotos(); const modal=document.getElementById('ba-picker-modal'),grid=document.getElementById('ba-picker-grid'); if(!photoData.length){ toast('保存済み写真がありません','err'); return; } grid.innerHTML=photoData.map(p=>`<div class="ba-picker-item" onclick="selectBAPhoto(${p.id})"><img src="${p.dataUrl}"><div class="ba-picker-date">${p.date} ${catLabel[p.category]||''}</div></div>`).join(''); modal.classList.add('show'); }
+function closeBAPicker(){ document.getElementById('ba-picker-modal').classList.remove('show'); }
+function selectBAPhoto(id){ photoData=loadPhotos(); const p=photoData.find(x=>x.id===id); if(!p) return; baPhotos[baMode]=p; const img=document.getElementById('ba-'+baMode+'-img'),ph=document.getElementById('ba-'+baMode+'-ph'); img.src=p.dataUrl;img.style.display='block';ph.style.display='none'; document.getElementById('ba-'+baMode+'-date').textContent=p.date+(p.note?' · '+p.note:''); closeBAPicker(); if(baPhotos.before&&baPhotos.after) initBASlider(); renderBAStats(); }
+function initBASlider(){ document.getElementById('ba-slider-section').style.display='block'; loadBAImages().then(()=>drawBAMerge()); }
+function loadBAImages(){ return new Promise(r=>{ let loaded=0; const check=()=>{ if(++loaded===2) r(); }; const cb=document.getElementById('ba-c-before'),ca=document.getElementById('ba-c-after'); const ib=new Image(),ia=new Image(); ib.onload=()=>{cb.width=ib.naturalWidth;cb.height=ib.naturalHeight;cb.getContext('2d').drawImage(ib,0,0);check();}; ia.onload=()=>{ca.width=ia.naturalWidth;ca.height=ia.naturalHeight;ca.getContext('2d').drawImage(ia,0,0);check();}; ib.src=baPhotos.before.dataUrl;ia.src=baPhotos.after.dataUrl; }); }
+function drawBAMerge(){ if(!baPhotos.before||!baPhotos.after) return; baSplit=parseInt(document.getElementById('ba-range').value); const cb=document.getElementById('ba-c-before'),ca=document.getElementById('ba-c-after'),out=document.getElementById('ba-c-merge'); const W=Math.max(cb.width,ca.width)||400,H=Math.max(cb.height,ca.height)||400; out.width=W;out.height=H; const ctx=out.getContext('2d'),splitX=Math.round(W*baSplit/100); ctx.save();ctx.beginPath();ctx.rect(0,0,splitX,H);ctx.clip();if(cb.width)ctx.drawImage(cb,0,0,W,H);ctx.restore(); ctx.save();ctx.beginPath();ctx.rect(splitX,0,W-splitX,H);ctx.clip();if(ca.width)ctx.drawImage(ca,0,0,W,H);ctx.restore(); ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(splitX,0);ctx.lineTo(splitX,H);ctx.stroke(); const wrap=document.getElementById('ba-slider-wrap'),line=document.getElementById('ba-slider-line'); line.style.left=(baSplit/100*(wrap.offsetWidth||300))+'px'; }
+(function setupBASlider(){ let dragging=false; document.addEventListener('DOMContentLoaded',()=>{ const line=document.getElementById('ba-slider-line'),wrap=document.getElementById('ba-slider-wrap'); function start(e){dragging=true;e.preventDefault();} function drag(e){if(!dragging)return;const rect=wrap.getBoundingClientRect();const src=e.touches?e.touches[0]:e;const pct=Math.max(0,Math.min(100,(src.clientX-rect.left)/rect.width*100));document.getElementById('ba-range').value=pct;drawBAMerge();} function stop(){dragging=false;} line.addEventListener('mousedown',start);line.addEventListener('touchstart',start,{passive:false}); document.addEventListener('mousemove',drag);document.addEventListener('touchmove',drag,{passive:false}); document.addEventListener('mouseup',stop);document.addEventListener('touchend',stop); }); })();
+function renderBAStats(){ const el=document.getElementById('ba-stats-card'); if(!baPhotos.before||!baPhotos.after){el.style.display='none';return;} el.style.display='block'; const recs=fitData.records||[],bRec=recs.find(r=>r.date===baPhotos.before.date),aRec=recs.find(r=>r.date===baPhotos.after.date); let html=`<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;margin-bottom:12px;font-size:12px;"><div><div style="color:var(--muted);">BEFORE</div><div style="font-weight:700;">${baPhotos.before.date}</div></div><div style="font-size:18px;">→</div><div><div style="color:var(--muted);">AFTER</div><div style="font-weight:700;">${baPhotos.after.date}</div></div></div>`; if(bRec&&aRec){ const wD=(parseFloat(aRec.weight)-parseFloat(bRec.weight)).toFixed(1),sign=parseFloat(wD)<=0?'-':'+',dc=parseFloat(wD)<=0?'var(--green)':'var(--red)'; html+=`<div style="display:flex;justify-content:space-around;text-align:center;"><div><div style="font-size:10px;color:var(--muted);">体重変化</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:${dc};">${sign}${Math.abs(wD)}<span style="font-size:12px;">kg</span></div></div></div>`; } else html+=`<div style="font-size:11px;color:var(--muted);">写真の日付と体重記録が一致するとデータが表示されます。</div>`; document.getElementById('ba-stats-content').innerHTML=html; }
+
+// ════════════════════════════════════════════════════════
+// CLOCK & INIT
+// ════════════════════════════════════════════════════════
+function updateClock(){
+  const el=document.getElementById('s-datetime-text'); if(!el) return;
+  const now=new Date();
+  el.textContent=now.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'})+' '+now.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+window.addEventListener('click',e=>{ if(e.target.classList.contains('modal-bg')) closeModal(); });
+document.addEventListener('DOMContentLoaded',()=>{
+  const today=new Date().toISOString().split('T')[0];
+  const rs=document.getElementById('rg-start'); if(rs){rs.value=today;updateExpiry();}
+  document.getElementById('fr-date').value=today;
+  renderDash();
+  initUser();
+  setInterval(()=>{
+    db=loadDB(); updateClock();
+    const activeScreen=document.getElementById('s-staff').classList.contains('active');
+    if(activeScreen){ renderDash(); renderInsideTable(); filterMembers(); }
+    else updateCongestion();
+    // refresh user enter/exit if logged in
+    if(currentMemberId){ const m=getMemberFresh(currentMemberId); if(m) updateEnterExit(m); }
+  },3000);
+  updateClock();
+});
+</script>
+</body>
+</html>
